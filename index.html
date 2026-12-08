@@ -79,7 +79,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .mw-login .mw-check input { width: 18px; height: 18px; margin: 0; flex: none; }
 .mw-foot a { display: inline-block; padding: 8px 0; }
 .mw-badge .mw-m { display: none; }
+/* Barre du haut : badge à gauche, Se déconnecter à droite. */
+.mw-top { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; }
+.mw-top .mw-badge { margin: 0; }
+.mw-out { margin-left: auto; flex: none; font: inherit; font-size: 13px; font-weight: 700; color: #2446C6; background: #fff; border: 1px solid #C7D2FE; border-radius: 999px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+.mw-out:hover { background: #EEF2FF; }
 @media (max-width: 600px) {
+  .mw-out { font-size: 12.5px; padding: 9px 13px; min-height: 40px; }
   .mw-badge .mw-d { display: none; }
   .mw-badge .mw-m { display: inline; }
   .mw-badge { font-size: 12px; padding: 6px 10px; }
@@ -235,8 +241,26 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-cal-grid .e { border-left: 3px solid #999; padding: 1px 0 1px 6px; margin-bottom: 5px; border-radius: 1px; overflow-wrap: anywhere; }
 .fd-cal-grid .e b.t { margin-right: 1px; }
 .fd-cal-grid .m { border-color: #2446C6; } .fd-cal-grid .w { border-color: #16a34a; } .fd-cal-grid .ig { border-color: #db2777; } .fd-cal-grid .wc { border-color: #7c3aed; }
-.fd-cal-hint { display: none; margin: 8px 0 0; font-size: 12px; color: var(--color-fg-muted); }
-@media (max-width: 760px) { .fd-cal-hint { display: block; } }
+/* Téléphone : la grille devient une liste jour par jour (contrôle mobile du 08/12). */
+.fd-cal-liste { display: none; }
+@media (max-width: 640px) {
+  .fd-cal-scroll { display: none; }
+  .fd-cal-liste { display: flex; flex-direction: column; gap: 8px; }
+}
+.fd-cl-j { background: #fff; border: 1px solid #d6dbe6; border-radius: 10px; padding: 10px 12px; }
+.fd-cl-j.auj { border: 2px solid #2446C6; }
+.fd-cl-j h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+.fd-cl-j h4 em { font-style: normal; font-size: 11px; font-weight: 700; color: #2446C6; margin-left: 6px; text-transform: uppercase; }
+.fd-cl-e { border-left: 3px solid #999; padding: 2px 0 2px 8px; margin: 0 0 6px; font-size: 14px; line-height: 1.4; }
+.fd-cl-e:last-child { margin-bottom: 0; }
+.fd-cl-e.m { border-color: #2446C6; } .fd-cl-e.w { border-color: #16a34a; } .fd-cl-e.ig { border-color: #db2777; } .fd-cl-e.wc { border-color: #7c3aed; }
+.fd-cl-passes { background: #f6f7fa; border: 1px solid #d6dbe6; border-radius: 10px; }
+.fd-cl-passes > summary { cursor: pointer; list-style: none; padding: 12px; font-weight: 700; font-size: 14px; color: var(--color-fg-muted); display: flex; }
+.fd-cl-passes > summary::-webkit-details-marker { display: none; }
+.fd-cl-passes > summary::after { content: '＋'; margin-left: auto; color: #2446C6; }
+.fd-cl-passes[open] > summary::after { content: '－'; }
+.fd-cl-passes .fd-cl-in { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; }
+.fd-cl-passes .fd-cl-j { opacity: .75; }
 /* Attentes : coche verte, ligne rayée */
 .fd-att li { grid-template-columns: 34px 1fr !important; align-items: start; }
 .fd-chk { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #16a34a; background: #fff; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
@@ -246,6 +270,36 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-fait { background: #F8FAFC !important; }
 .fd-fait-quand { grid-column: 2; font-size: 12px; color: #16a34a; font-weight: 700; }
 .fd-chk { grid-row: 1 / 4 !important; }
+/* Avis sous chaque mail */
+.fd-avis { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px dashed #CBD5E1; display: flex; flex-direction: column; gap: 10px; }
+.fd-avis-q { margin: 0; font-weight: 700; font-size: 14px; }
+.fd-avis-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fd-avis-b { font: inherit; font-weight: 700; font-size: 14.5px; border-radius: 10px; padding: 11px 16px; cursor: pointer; border: 2px solid transparent; min-height: 44px; }
+.fd-avis-b:disabled { opacity: .6; cursor: default; }
+.fd-avis-b-ok { background: #16a34a; color: #fff; }
+.fd-avis-b-ok:hover { background: #15803D; }
+.fd-avis-b-modif { background: #fff; color: #9A3412; border-color: #FDBA74; }
+.fd-avis-b-modif:hover { background: #FFF7ED; }
+.fd-avis-b-env { background: #EA580C; color: #fff; }
+.fd-avis-b-env:hover { background: #C2410C; }
+.fd-lien-btn { font: inherit; font-size: 13.5px; font-weight: 600; color: #2446C6; background: none; border: 0; padding: 10px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.fd-avis-lab { font-weight: 700; font-size: 14px; }
+.fd-avis-ta { font: inherit; font-size: 16px; line-height: 1.45; width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; resize: vertical; background: #fff; }
+.fd-avis-ta:focus { outline: none; border-color: #2446C6; box-shadow: 0 0 0 3px rgba(36, 70, 198, .15); }
+.fd-avis-etat { border-radius: 10px; padding: 10px 12px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.fd-avis-etat .fd-lien-btn { padding: 4px 0; margin-left: auto; }
+.fd-avis-ok { background: #DCFCE7; color: #14532D; }
+.fd-avis-modif { background: #FFF7ED; color: #9A3412; }
+.fd-avis-txt { flex-basis: 100%; margin: 6px 0 0; padding: 8px 10px; background: #fff; border-radius: 8px; color: var(--color-fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fd-avis-pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.fd-av-n-ok { background: #DCFCE7 !important; color: #14532D !important; }
+@media (max-width: 640px) { .fd-avis-act .fd-avis-b { flex: 1 1 100%; } .fd-avis-etat .fd-lien-btn { margin-left: 0; } }
+/* Mobile (contrôle du 08/12) : cibles tactiles d'au moins 40 px. */
+@media (max-width: 640px) {
+  .fd-chk { width: 36px; height: 36px; font-size: 17px; }
+  .fd-att li { grid-template-columns: 44px 1fr !important; }
+  .fd-lien h3 a { display: inline-block; padding: 8px 0; }
+}
 /* Accueil : une phrase par ligne sur ordinateur */
 .fd-phr { display: block; }
 @media (min-width: 700px) { .fd-phr { white-space: nowrap; } }
@@ -287,7 +341,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
       <span><b>Date :</b> ❓ encore à valider · heures de Paris</span>
     </div>
     <div class="fd-cal-scroll"><div class="fd-cal-grid" data-draw="planning"></div></div>
-    <p class="fd-cal-hint">Faites glisser le calendrier vers la gauche pour voir toute la semaine.</p>
+    <div class="fd-cal-liste" data-draw="planningListe"></div>
     <a class="fd-btn fd-pl-pdf" href="https://drive.google.com/file/d/1YK_jsp7bc77_mDR6G2FyguzC0LBhCM6g/view" target="_blank" rel="noopener">Ouvrir le planning en PDF</a>
   </section>
 
@@ -299,7 +353,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
 
   <section id="a-valider">
     <h2 class="fd-h2">À valider</h2>
-    <p class="fd-sub">Ouvrez chaque mail pour le relire. Dites-nous « OK » ou vos corrections : rien ne part sans votre accord.</p>
+    <p class="fd-sub">Ouvrez chaque mail pour le relire, puis répondez en bas : « Je valide » ou « Besoin de modifications ». Rien ne part sans votre accord.</p>
     <div data-draw="avalider"></div>
   </section>
 
@@ -402,6 +456,88 @@ dash.draw('planning', function (box) {
     box.append(c);
   }
 });
+// Planning sur téléphone : liste des jours qui ont un envoi ; les jours passés sont repliés.
+dash.draw('planningListe', function (box) {
+  var d = dash.data('planning'); if (d.status !== 'ok') return;
+  var ouvert = !!box.querySelector('.fd-cl-passes[open]');
+  box.replaceChildren();
+  var CL = { 'Mail': 'm', 'WhatsApp': 'w', 'Live Instagram': 'ig', 'Webconférence': 'wc' };
+  var auj = aujourdhuiParis();
+  var jours = {}; d.data.forEach(function (r) { (jours[r.jour] = jours[r.jour] || []).push(r); });
+  var passes = el('details', 'fd-cl-passes'), pin = el('div', 'fd-cl-in'), nPasses = 0;
+  Object.keys(jours).sort().forEach(function (iso) {
+    var c = el('div', 'fd-cl-j' + (iso === auj ? ' auj' : ''));
+    var lib = new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+    var h = el('h4', '', lib.charAt(0).toUpperCase() + lib.slice(1));
+    if (iso === auj) h.append(el('em', '', 'Aujourd’hui'));
+    c.append(h);
+    jours[iso].forEach(function (r) {
+      var e = el('div', 'fd-cl-e ' + (CL[r.canal] || 'm'));
+      e.append(el('b', '', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (r.statut ? r.statut + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      c.append(e);
+    });
+    if (iso < auj) { pin.append(c); nPasses++; } else box.append(c);
+  });
+  if (nPasses) {
+    passes.append(el('summary', '', 'Jours passés (' + nPasses + ')'), pin);
+    passes.open = ouvert;
+    box.prepend(passes);
+  }
+});
+// Avis sur les mails (Je valide / Besoin de modifications), partagés via la feuille Google.
+var fdAvis = {}, fdBrouillons = {};
+function quandFr(iso) { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h '); }
+function envoyerAvis(cle, statut, texte, bouton) {
+  if (!SUIVI_URL) { alert('Enregistrement indisponible pour le moment.'); return; }
+  if (bouton) { bouton.disabled = true; bouton.textContent = 'Envoi…'; }
+  suivi('&action=avis&mail=' + encodeURIComponent(cle) + '&statut=' + (statut || '') + '&texte=' + encodeURIComponent(texte || '')).then(function () {
+    delete fdBrouillons[cle];
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.dispatchEvent(new Event('resize'));
+  }).catch(function () {
+    if (bouton) { bouton.disabled = false; bouton.textContent = 'Réessayer'; }
+    alert('Votre réponse n’a pas pu être enregistrée. Réessayez dans un instant.');
+  });
+}
+function blocAvis(cle) {
+  var a = fdAvis[cle], br = fdBrouillons[cle];
+  var w = el('div', 'fd-avis');
+  if (a && !br) {
+    var bandeau = el('div', 'fd-avis-etat ' + (a.avis === 'ok' ? 'fd-avis-ok' : 'fd-avis-modif'));
+    bandeau.append(el('b', '', a.avis === 'ok' ? '✅ Validé' : '✏️ Modifications demandées'),
+      el('span', '', ' le ' + quandFr(a.le) + (a.par === 'MorningWay' ? ' (par MorningWay)' : '')));
+    if (a.avis === 'modif' && a.texte) bandeau.append(el('p', 'fd-avis-txt', a.texte));
+    var chg = el('button', 'fd-lien-btn', 'Changer ma réponse'); chg.type = 'button';
+    chg.onclick = function () { fdBrouillons[cle] = { ouvert: false, texte: a.avis === 'modif' ? a.texte : '' }; window.dispatchEvent(new Event('resize')); };
+    bandeau.append(chg);
+    w.append(bandeau);
+    return w;
+  }
+  if (br && br.ouvert) {
+    var lab = el('label', 'fd-avis-lab', 'Vos modifications');
+    var ta = el('textarea', 'fd-avis-ta'); ta.rows = 5; ta.maxLength = 2500; ta.value = br.texte || '';
+    ta.placeholder = 'Exemple : changer l’objet B, enlever la 2e phrase, ajouter la date du webinaire…';
+    ta.oninput = function () { br.texte = ta.value; };
+    var act = el('div', 'fd-avis-act');
+    var env = el('button', 'fd-avis-b fd-avis-b-env', 'Envoyer mes modifications'); env.type = 'button';
+    env.onclick = function () { if (!ta.value.trim()) { ta.focus(); return; } envoyerAvis(cle, 'modif', ta.value.trim(), env); };
+    var ann = el('button', 'fd-lien-btn', 'Annuler'); ann.type = 'button';
+    ann.onclick = function () { delete fdBrouillons[cle]; window.dispatchEvent(new Event('resize')); };
+    act.append(env, ann);
+    w.append(lab, ta, act);
+    return w;
+  }
+  var q = el('p', 'fd-avis-q', 'Ce mail vous convient ?');
+  var acts = el('div', 'fd-avis-act');
+  var ok = el('button', 'fd-avis-b fd-avis-b-ok', '✅ Je valide'); ok.type = 'button';
+  ok.onclick = function () { envoyerAvis(cle, 'ok', '', ok); };
+  var mod = el('button', 'fd-avis-b fd-avis-b-modif', '✏️ Besoin de modifications'); mod.type = 'button';
+  mod.onclick = function () { fdBrouillons[cle] = { ouvert: true, texte: (br && br.texte) || '' }; window.dispatchEvent(new Event('resize')); setTimeout(function () { var x = document.querySelector('.fd-avis-ta'); if (x) x.focus(); }, 400); };
+  acts.append(ok, mod);
+  if (a) { var ann2 = el('button', 'fd-lien-btn', 'Annuler'); ann2.type = 'button'; ann2.onclick = function () { delete fdBrouillons[cle]; window.dispatchEvent(new Event('resize')); }; acts.append(ann2); }
+  w.append(q, acts);
+  return w;
+}
 // Mini mise en forme des mails : **gras**, *italique*, [BOUTON].
 function rendreMail(m) {
   var box = el('div', 'fd-mail-txt');
@@ -417,22 +553,28 @@ function rendreMail(m) {
 }
 dash.draw('avalider', function (box) {
   var d = dash.data('avalider'); if (d.status !== 'ok') return;
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && box.contains(document.activeElement)) return;
   var ouverts = Array.prototype.map.call(box.querySelectorAll('details[open]'), function (x) { return x.dataset.k; });
   box.replaceChildren();
   d.data.forEach(function (g, gi) {
     var det = el('details', 'fd-av'); det.dataset.k = 'g' + gi;
-    var sum = el('summary'); sum.append(el('span', '', g.groupe), el('span', 'fd-av-n', g.mails.length + (g.mails.length > 1 ? ' mails' : ' mail')));
+    var nOk = g.mails.filter(function (m) { var a = fdAvis[g.groupe + ' · ' + m.titre]; return a && a.avis === 'ok'; }).length;
+    var sum = el('summary'); sum.append(el('span', '', g.groupe), el('span', 'fd-av-n' + (nOk === g.mails.length ? ' fd-av-n-ok' : ''), nOk === g.mails.length ? (nOk > 1 ? 'Tous validés' : 'Validé') : g.mails.length + (g.mails.length > 1 ? ' mails' : ' mail') + (nOk ? ' · ' + nOk + ' validé' + (nOk > 1 ? 's' : '') : '')));
     det.append(sum);
     var body = el('div', 'fd-av-body');
     g.mails.forEach(function (m, mi) {
       var md = el('details', 'fd-mail'); md.dataset.k = 'g' + gi + 'm' + mi;
-      var ms = el('summary'); ms.append(el('b', '', m.titre), el('span', 'fd-mail-q', m.quand)); md.append(ms);
+      var cle = g.groupe + ' · ' + m.titre, av = fdAvis[cle];
+      var ms = el('summary'); ms.append(el('b', '', m.titre), el('span', 'fd-mail-q', m.quand));
+      if (av) ms.append(el('span', 'fd-avis-pill ' + (av.avis === 'ok' ? 'fd-avis-ok' : 'fd-avis-modif'), av.avis === 'ok' ? '✅ Validé' : '✏️ À modifier'));
+      md.append(ms);
       var inn = el('div', 'fd-mail-in');
       var meta = el('div', 'fd-mail-meta');
       m.objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', 'Objet ' + 'AB'[k] + ' : '), el('b', '', o)); meta.append(p); });
       var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(m.preheader)); meta.append(pre);
       inn.append(meta, rendreMail(m));
       if (m.note_agence) { var na = el('p', 'fd-note-ag fd-ag'); na.dataset.vue = 'agence'; na.append(el('span', 'fd-cad', '🔒 MorningWay seulement'), ' ' + m.note_agence); inn.append(na); }
+      inn.append(blocAvis(cle));
       md.append(inn); body.append(md);
     });
     det.append(body); box.append(det);
@@ -449,6 +591,7 @@ function suivi(params) {
   return fetch(SUIVI_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.coches) throw new Error(j.erreur || 'feuille');
     fdCoches = {}; Object.keys(j.coches).forEach(function (k) { fdCoches[k] = j.coches[k].le; });
+    if (j.avis) fdAvis = j.avis;
     window.dispatchEvent(new Event('resize'));
   });
 }
@@ -663,9 +806,12 @@ dash.draw('realisations', function (box) {
     Object.keys(bundle.datasets).forEach(function (id) { store[id] = { status: 'ok', data: bundle.datasets[id] }; });
     store.inscrits_direct = { status: 'loading' };
     calendrierAuto(); setInterval(function () { calendrierAuto(); }, 60000);
+    var top = document.createElement('div'); top.className = 'mw-top';
     var bar = document.createElement('div'); bar.className = 'mw-badge'; bar.id = 'mw-badge'; bar.hidden = true;
     bar.innerHTML = '<span class="mw-badge-dot"></span><span class="mw-badge-txt"></span>';
-    root.appendChild(bar);
+    var out = document.createElement('button'); out.type = 'button'; out.className = 'mw-out'; out.textContent = 'Se déconnecter';
+    out.onclick = sortir;
+    top.append(bar, out); root.appendChild(top);
     publieIso = bundle.publieIso || null;
     root.appendChild(document.getElementById('mw-page').content.cloneNode(true));
     vue = bundle.vue === 'client' ? 'client' : 'agence';
@@ -718,11 +864,12 @@ dash.draw('realisations', function (box) {
       });
     });
   }
-  document.getElementById('mw-sortir').addEventListener('click', function (ev) {
-    ev.preventDefault();
+  function sortir(ev) {
+    if (ev) ev.preventDefault();
     try { localStorage.removeItem(MEMO); sessionStorage.removeItem(MEMO); } catch (e) {}
     location.reload();
-  });
+  }
+  document.getElementById('mw-sortir').addEventListener('click', sortir);
   if (!window.crypto || !crypto.subtle) { gate('Connexion sécurisée requise', 'Ouvre l’adresse en https://fd.morningway.fr'); return; }
   if (location.hash) history.replaceState(null, '', location.pathname);
   var memo = null;
