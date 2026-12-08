@@ -7,6 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <title>FD Invest × MorningWay · Espace client</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232446C6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='17' fill='%23fff' text-anchor='middle'%3EM%3C/text%3E%3Ccircle cx='25' cy='23' r='2.6' fill='%23F59E0B'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="theme-color" content="#2446C6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FD × MorningWay">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -97,14 +103,101 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .fd-kicker { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #2446C6; margin: 0 0 var(--cds-gap-sm); }
 .fd-title { font-weight: 800; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 var(--cds-gap-md); color: #162A7A; text-wrap: balance; }
 .fd-lede { font-size: 17px; line-height: 1.55; margin: 0; max-width: 62ch; color: var(--color-fg-muted); }
-.fd-h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 var(--cds-gap-md); }
+.fd-h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 var(--cds-gap-sm); }
+.fd-sub { margin: 0 0 var(--cds-gap-md); color: var(--color-fg-muted); font-size: 15px; max-width: 70ch; }
 .fd-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.fd-card { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: 8px; }
+.fd-card { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fd-card h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .fd-card p { margin: 0; color: var(--color-fg-muted); font-size: 14px; }
-.fd-statut { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; }
+a.fd-card { color: inherit; text-decoration: none; transition: border-color .15s; }
+a.fd-card:hover { border-color: #2446C6; }
+.fd-card-go { font-size: 13px; font-weight: 700; color: #2446C6; }
+.fd-statut { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; white-space: nowrap; }
 .fd-statut-ok { background: #DCFCE7; color: #166534; }
 .fd-agence { border-left: 3px solid #2446C6; padding-left: 12px; font-size: 13px; color: var(--color-fg-muted); }
+
+/* Sommaire cliquable (brique commune) */
+.fd-nav { position: sticky; top: 0; z-index: 5; margin: calc(-1 * var(--cds-gap-md)) 0 0; padding: 10px 0; background: var(--color-bg); }
+.fd-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fd-nav ul::-webkit-scrollbar { display: none; }
+.fd-nav a { display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 600; color: #162A7A; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--color-border-line); }
+.fd-nav a:hover { border-color: #2446C6; }
+.fd-nav .fd-nav-ag a { border-style: dashed; }
+section[id], details[id] { scroll-margin-top: 64px; }
+
+/* Bloc webinaire */
+.fd-webi-head { background: #162A7A; color: #fff; border-radius: var(--cds-radius); padding: var(--cds-pad-xl) var(--cds-pad-lg); }
+.fd-webi-head .fd-kicker { color: #F59E0B; }
+.fd-webi-head h2 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+.fd-webi-head p { margin: 0; color: #C7D2FE; font-size: 15px; max-width: 64ch; }
+.fd-j { display: inline-block; margin: var(--cds-gap-md) 0 0; font-weight: 800; font-size: 15px; background: #fff; color: #162A7A; border-radius: 999px; padding: 6px 14px; }
+.fd-blocs { display: flex; flex-direction: column; gap: var(--cds-gap-xl); margin-top: var(--cds-gap-lg); }
+.fd-kpi .fd-big { font-weight: 800; font-size: 36px; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; margin: 0; color: #162A7A; }
+.fd-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); margin: 0; }
+.fd-kpi .fd-when { font-size: 13px; color: var(--color-fg-muted); margin: 0; }
+.fd-kpi-ag { border-style: dashed; }
+
+/* Calendrier en liste (lisible sur téléphone) */
+.fd-cal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fd-cal-jour { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); margin: 10px 0 0; }
+.fd-cal-jour:first-child { margin-top: 0; }
+.fd-ev { background: #fff; border: 1px solid var(--color-border-line); border-left: 4px solid #CBD5E1; border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 112px 1fr auto; gap: 4px 14px; align-items: start; }
+.fd-ev-h { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; color: #162A7A; }
+.fd-ev-t { font-weight: 700; font-size: 15px; margin: 0; }
+.fd-ev-n { grid-column: 2 / 4; margin: 0; font-size: 13px; color: var(--color-fg-muted); }
+.fd-ev-c { font-size: 12px; color: var(--color-fg-muted); font-weight: 600; }
+.fd-ev-live { border-left-color: #F59E0B; background: #FFFBEB; }
+.fd-ev-ok { border-left-color: var(--color-ok); }
+.fd-ev-prog { border-left-color: #2446C6; }
+.fd-ev-ag { border-style: dashed; border-left-style: solid; }
+.fd-st-Programmé { background: #E0E7FF; color: #1E3A8A; }
+.fd-st-Fait { background: #DCFCE7; color: #166534; }
+.fd-st-Proposé { background: #F1F5F9; color: #475569; }
+.fd-tag-ag { display: inline-block; font-size: 11px; font-weight: 700; color: #2446C6; margin-left: 6px; }
+
+/* Listes */
+.fd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fd-att li { background: #fff; border: 1px solid var(--color-border-line); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 26px 1fr; gap: 2px 10px; }
+.fd-num { grid-row: 1 / 4; width: 24px; height: 24px; border-radius: 50%; background: #2446C6; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.fd-att b { font-size: 15px; }
+.fd-ech { font-size: 13px; font-weight: 600; color: #9A3412; }
+.fd-det { font-size: 13px; color: var(--color-fg-muted); }
+.fd-real li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 15px; line-height: 1.45; }
+.fd-real .fd-d { font-size: 12px; font-weight: 700; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.fd-real li::marker { content: none; }
+.fd-lien a { font-weight: 700; color: #2446C6; overflow-wrap: anywhere; }
+.fd-lien .fd-url { font-size: 12px; color: var(--color-fg-muted); overflow-wrap: anywhere; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.fd-btn { font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--color-border-line); background: #fff; color: var(--color-fg); align-self: flex-start; }
+.fd-btn-ok { border-color: var(--color-ok); color: var(--color-ok); }
+.fd-vig li { background: #fff; border: 1px dashed #93A5E8; border-radius: 10px; padding: 10px 12px; font-size: 14px; display: grid; grid-template-columns: 14px 1fr; gap: 10px; }
+.fd-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: #94A3B8; }
+.fd-dot-haut { background: var(--color-bad); }
+.fd-dot-moyen { background: #F59E0B; }
+.fd-encours { background: #fff; border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); color: var(--color-fg-muted); margin: 0; }
+
+/* Listes longues repliées sur téléphone (brique commune) */
+.fd-cache { display: none !important; }
+.fd-plus { margin-top: 10px; }
+
+/* Guide écran d'accueil (brique commune) */
+.fd-guide { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 0 var(--cds-pad-lg); }
+.fd-guide summary { cursor: pointer; padding: 16px 0; font-weight: 700; display: flex; align-items: center; gap: 10px; list-style: none; }
+.fd-guide summary::-webkit-details-marker { display: none; }
+.fd-guide summary img { width: 32px; height: 32px; border-radius: 8px; }
+.fd-guide summary::after { content: '＋'; margin-left: auto; color: #2446C6; }
+.fd-guide[open] summary::after { content: '－'; }
+.fd-guide-cols { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding: 0 0 var(--cds-pad-lg); }
+.fd-guide h3 { margin: 0 0 6px; font-size: 15px; }
+.fd-guide ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 4px; }
+
+@media (max-width: 640px) {
+  .fd-hero, .fd-webi-head { padding: var(--cds-pad-lg) var(--cds-pad-md); }
+  .fd-ev { grid-template-columns: 1fr auto; }
+  .fd-ev-h { grid-column: 1 / 3; }
+  .fd-ev-t { grid-column: 1 / 2; }
+  .fd-ev-n { grid-column: 1 / 3; }
+  .fd-kpi .fd-big { font-size: 30px; }
+}
 </style>
 <div class="fd">
   <header class="fd-hero">
@@ -113,23 +206,193 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
     <h1 class="fd-title">Bienvenue dans votre espace FD Invest</h1>
     <p class="fd-lede">Retrouvez ici, au même endroit, tout ce que MorningWay prépare et pilote pour vous. Chaque sujet a son onglet ; ils s'ajoutent au fil des projets.</p>
   </header>
-  <section>
+
+  <nav class="fd-nav" aria-label="Sommaire">
+    <ul>
+      <li><a href="#webi">Webinaire du 16/12</a></li>
+      <li><a href="#chiffres">Chiffres</a></li>
+      <li><a href="#calendrier">Calendrier</a></li>
+      <li><a href="#attentes">De votre côté</a></li>
+      <li><a href="#liens">Liens utiles</a></li>
+      <li><a href="#realisations">Ce qu'on a préparé</a></li>
+      <li class="fd-nav-ag" data-vue="agence"><a href="#vigilances">Vigilances (MorningWay)</a></li>
+      <li><a href="#planning-com">Planning de com</a></li>
+      <li><a href="#ecran-accueil">Sur votre téléphone</a></li>
+    </ul>
+  </nav>
+
+  <section id="onglets">
     <h2 class="fd-h2">Vos onglets</h2>
     <div class="fd-grid" data-draw="onglets"></div>
   </section>
-  <p class="fd-agence" data-vue="agence">Vue MorningWay : cette ligne n'apparaît pas pour François.</p>
+
+  <section id="webi">
+    <div class="fd-webi-head">
+      <p class="fd-kicker">Webinaire · mercredi 16 décembre à 21 h (Paris)</p>
+      <h2>Agenda 2030 : ce qui se prépare, et comment investir face à ça</h2>
+      <p>En direct avec Rémy Aubard. Le gros lot de Cannes du jeu des 10 ans est tiré pendant le webinaire.</p>
+      <span class="fd-j" data-draw="compte"></span>
+    </div>
+
+    <div class="fd-blocs">
+      <section id="chiffres">
+        <h2 class="fd-h2">Les chiffres clés</h2>
+        <p class="fd-sub">Mis à jour à chaque publication de cette page. La date de chaque chiffre est indiquée.</p>
+        <div class="fd-grid" data-draw="chiffres"></div>
+      </section>
+
+      <section id="calendrier">
+        <h2 class="fd-h2">Le calendrier jusqu'au direct</h2>
+        <p class="fd-sub">Heures de Paris. « Proposé » : prêt, en attente de validation. Les envois programmés passent en « Fait » d'eux-mêmes une fois l'heure passée.</p>
+        <ul class="fd-cal" data-draw="calendrier" data-repli="5" data-repli-nom="rendez-vous"></ul>
+      </section>
+
+      <section id="attentes">
+        <h2 class="fd-h2">Ce qu'on attend de votre côté</h2>
+        <p class="fd-sub">Par ordre de priorité.</p>
+        <ol class="fd-list fd-att" data-draw="attentes"></ol>
+      </section>
+
+      <section id="liens">
+        <h2 class="fd-h2">Les liens utiles</h2>
+        <div class="fd-grid" data-draw="liens"></div>
+      </section>
+
+      <section id="realisations">
+        <h2 class="fd-h2">Ce que MorningWay a préparé</h2>
+        <p class="fd-sub">Tout ce qui tourne déjà pour le 16/12.</p>
+        <ul class="fd-list fd-real" data-draw="realisations" data-repli="4" data-repli-nom="réalisations"></ul>
+      </section>
+
+      <section id="vigilances" data-vue="agence">
+        <h2 class="fd-h2">Vigilances (vue MorningWay)</h2>
+        <p class="fd-sub">François ne voit pas ce bloc. Rouge : bloquant ; orange : à traiter avant le 16/12.</p>
+        <ul class="fd-list fd-vig" data-draw="vigilances"></ul>
+      </section>
+    </div>
+  </section>
+
+  <section id="planning-com">
+    <h2 class="fd-h2">Planning de communication</h2>
+    <p class="fd-encours">En préparation : le planning de décembre est en cours de mise à jour. Il s'affichera ici, canal par canal.</p>
+  </section>
+
+  <details class="fd-guide" id="ecran-accueil">
+    <summary><img src="icones/icone-192.png" alt="">Ajouter cet espace à l'écran d'accueil de votre téléphone</summary>
+    <div class="fd-guide-cols">
+      <div><h3>iPhone (Safari)</h3><ol><li>Ouvrez fd.morningway.fr dans Safari.</li><li>Touchez le bouton Partager (carré avec une flèche vers le haut).</li><li>Choisissez « Sur l'écran d'accueil », puis « Ajouter ».</li></ol></div>
+      <div><h3>Android (Chrome)</h3><ol><li>Ouvrez fd.morningway.fr dans Chrome.</li><li>Touchez le menu ⋮ en haut à droite.</li><li>Choisissez « Ajouter à l'écran d'accueil », puis « Ajouter ».</li></ol></div>
+    </div>
+  </details>
+
+  <p class="fd-agence" data-vue="agence">Vue MorningWay : les blocs en pointillés et les lignes « MorningWay » n'apparaissent pas pour François.</p>
 </div>
 <script>
-dash.draw('onglets', function (el) {
-  var d = dash.data('onglets'); if (d.status !== 'ok') return;
-  el.replaceChildren();
-  d.data.forEach(function (o) {
-    var c = document.createElement('article'); c.className = 'fd-card';
-    var h = document.createElement('h3'); h.textContent = o.titre;
-    var p = document.createElement('p'); p.textContent = o.description;
-    var s = document.createElement('span'); s.className = 'fd-statut' + (o.statut === 'Disponible' ? ' fd-statut-ok' : ''); s.textContent = o.statut;
-    c.append(s, h, p); el.append(c);
+function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+function tagAg(r, parent) { if (r.agence) parent.append(el('span', 'fd-tag-ag', 'MorningWay')); }
+var fdOuverts = {};
+// Listes longues repliées sur téléphone : au-delà de data-repli éléments, bouton « Voir les N autres ».
+function replier(box) {
+  var n = +box.dataset.repli, cle = box.dataset.draw;
+  var suiv = box.nextElementSibling; if (suiv && suiv.classList.contains('fd-plus')) suiv.remove();
+  var items = Array.prototype.filter.call(box.children, function (c) { return !c.classList.contains('fd-cal-jour'); });
+  Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('fd-cache'); });
+  if (!n || fdOuverts[cle] || !window.matchMedia('(max-width: 640px)').matches || items.length <= n + 1) return;
+  var reste = items.slice(n);
+  reste.forEach(function (c) { c.classList.add('fd-cache'); });
+  // Un intertitre de jour dont tous les éléments sont cachés est caché aussi.
+  Array.prototype.forEach.call(box.querySelectorAll('.fd-cal-jour'), function (j) {
+    var s = j.nextElementSibling, vis = false;
+    while (s && !s.classList.contains('fd-cal-jour')) { if (!s.classList.contains('fd-cache')) vis = true; s = s.nextElementSibling; }
+    if (!vis) j.classList.add('fd-cache');
   });
+  var b = el('button', 'fd-btn fd-plus', 'Voir les ' + reste.length + ' autres ' + (box.dataset.repliNom || 'éléments'));
+  b.type = 'button';
+  b.addEventListener('click', function () { fdOuverts[cle] = true; replier(box); });
+  box.after(b);
+}
+var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+function jourFr(iso) { var d = new Date(iso + 'T12:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+
+dash.draw('onglets', function (box) {
+  var d = dash.data('onglets'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (o) {
+    var c = el(o.ancre ? 'a' : 'article', 'fd-card'); if (o.ancre) c.href = '#' + o.ancre;
+    var s = el('span', 'fd-statut' + (o.statut === 'Disponible' ? ' fd-statut-ok' : ''), o.statut);
+    c.append(s, el('h3', '', o.titre), el('p', '', o.description));
+    if (o.ancre) c.append(el('span', 'fd-card-go', 'Ouvrir →'));
+    box.append(c);
+  });
+});
+dash.draw('compte', function (box) {
+  var fin = Date.parse('2026-12-16T20:00:00Z'), now = Date.now();
+  var j = Math.ceil((Date.parse('2026-12-16T00:00:00Z') - Date.parse(new Date(now + 3600000).toISOString().slice(0, 10) + 'T00:00:00Z')) / 86400000);
+  box.textContent = now > fin + 2 * 3600000 ? 'Webinaire terminé' : now > fin ? 'En direct' : j > 1 ? 'J-' + j + ' · dans ' + j + ' jours' : j === 1 ? 'Demain à 21 h' : 'Aujourd’hui à 21 h';
+});
+dash.draw('chiffres', function (box) {
+  var d = dash.data('chiffres'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (r) {
+    var c = el('article', 'fd-card fd-kpi' + (r.agence ? ' fd-kpi-ag' : ''));
+    var l = el('p', 'fd-label', r.label); tagAg(r, l);
+    c.append(l, el('p', 'fd-big', typeof r.valeur === 'number' ? r.valeur.toLocaleString('fr-FR') : (r.valeur || 'à confirmer')), el('p', 'fd-when', r.periode || ''));
+    box.append(c);
+  });
+});
+dash.draw('calendrier', function (box) {
+  var d = dash.data('calendrier'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  var rows = d.data.slice().sort(function (a, b) { return (a.jour + (a.quand.match(/^\d/) ? ('0' + a.quand).slice(-7) : '99')).localeCompare(b.jour + (b.quand.match(/^\d/) ? ('0' + b.quand).slice(-7) : '99')); });
+  var dernier = null;
+  rows.forEach(function (r) {
+    if (r.jour !== dernier) { box.append(el('li', 'fd-cal-jour', jourFr(r.jour))); dernier = r.jour; }
+    var cls = 'fd-ev' + (r.live ? ' fd-ev-live' : r.statut === 'Fait' ? ' fd-ev-ok' : r.statut === 'Programmé' ? ' fd-ev-prog' : '') + (r.agence ? ' fd-ev-ag' : '');
+    var li = el('li', cls);
+    var h = el('span', 'fd-ev-h', r.quand); h.append(document.createElement('br'), el('span', 'fd-ev-c', r.canal));
+    var t = el('p', 'fd-ev-t', r.titre); tagAg(r, t);
+    var s = el('span', 'fd-statut fd-st-' + r.statut, r.statut);
+    li.append(h, t, s);
+    if (r.note) li.append(el('p', 'fd-ev-n', r.note));
+    box.append(li);
+  });
+  replier(box);
+});
+dash.draw('attentes', function (box) {
+  var d = dash.data('attentes'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (r, i) {
+    var li = el('li');
+    li.append(el('span', 'fd-num', String(i + 1)), el('b', '', r.titre), el('span', 'fd-ech', r.echeance), el('span', 'fd-det', r.detail || ''));
+    box.append(li);
+  });
+});
+dash.draw('liens', function (box) {
+  var d = dash.data('liens'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (r) {
+    var c = el('article', 'fd-card fd-lien' + (r.agence ? ' fd-kpi-ag' : ''));
+    var a = el('a', '', r.titre); a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+    var h = el('h3'); h.append(a); tagAg(r, h);
+    var b = el('button', 'fd-btn', 'Copier le lien'); b.type = 'button';
+    b.addEventListener('click', function () {
+      var ok = function () { b.textContent = 'Lien copié ✓'; b.classList.add('fd-btn-ok'); setTimeout(function () { b.textContent = 'Copier le lien'; b.classList.remove('fd-btn-ok'); }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(r.url).then(ok, function () { window.prompt('Lien :', r.url); }); else window.prompt('Lien :', r.url);
+    });
+    c.append(h, el('p', '', r.detail || ''), el('span', 'fd-url', r.url.replace(/^https:\/\//, '')), b);
+    box.append(c);
+  });
+});
+dash.draw('realisations', function (box) {
+  var d = dash.data('realisations'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.slice().reverse().forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-d', r.date), el('span', '', r.texte)); box.append(li); });
+  replier(box);
+});
+dash.draw('vigilances', function (box) {
+  var d = dash.data('vigilances'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-dot fd-dot-' + r.niveau), el('span', '', r.texte)); box.append(li); });
 });
 </script>
 </template>
