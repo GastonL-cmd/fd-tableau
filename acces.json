@@ -1,3 +1,25 @@
 {
- "comptes": {}
+ "comptes": {
+  "gaston": {
+   "sel": "MgvIrHTj5i8oGR-2QllErg",
+   "iterations": 600000,
+   "cle": "ZipfULC8wIxo7V8FeWHxygDnFbHderiCLVujwUWGe5FDvsHN5vjdUSg71y8ADkoRPvPf7uvQZIr0Bgod",
+   "cree": "2026-12-08",
+   "vue": "agence"
+  },
+  "sanaa": {
+   "sel": "y8nEtY3Lm4btFRU3SeuIuw",
+   "iterations": 600000,
+   "cle": "PtF4CMnTMsB4RCtR33iBBaIB0LPeYu56WxWG-e2ZlJLijqbXYKZZz7y861X_sR5jUlGPAIK1idnXFAAD",
+   "cree": "2026-12-08",
+   "vue": "agence"
+  },
+  "francois": {
+   "sel": "8ZclnQlTt8lKXNQw_iLabg",
+   "iterations": 600000,
+   "cle": "I4DJZg08v4mWiEWfMBko1w9sQHQnM0-byY0wnxmHTyylyQaQlLR4jfGBhzKpJNxCoNygX8BHC9bE_jLM",
+   "cree": "2026-12-08",
+   "vue": "client"
+  }
+ }
 }
