@@ -587,7 +587,7 @@ var SUIVI_URL = 'https://script.google.com/macros/s/AKfycbyQYOaKqw4WwqCWNO8aFyv_
 function faitsLocaux() { try { return JSON.parse(localStorage.getItem(FD_CLE_FAIT) || '{}'); } catch (e) { return {}; } }
 function faitsLocauxEcrire(f) { try { localStorage.setItem(FD_CLE_FAIT, JSON.stringify(f)); } catch (e) {} }
 function suivi(params) {
-  var q = 't=' + encodeURIComponent(dash.jeton || '') + (params || '');
+  var q = 't=' + encodeURIComponent(dash.jeton || '') + (/^test-/.test(dash.ident || '') ? '&test=1' : '') + (params || '');
   return fetch(SUIVI_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.coches) throw new Error(j.erreur || 'feuille');
     fdCoches = {}; Object.keys(j.coches).forEach(function (k) { fdCoches[k] = j.coches[k].le; });
@@ -798,6 +798,7 @@ dash.draw('realisations', function (box) {
       crypto.subtle.digest('SHA-256', new TextEncoder().encode('live:' + cleB64))
     ]).then(function (res) {
       token = hex(res[1]).slice(0, 32); window.dash.jeton = token;
+      try { window.dash.ident = localStorage.getItem(MEMO + '_id') || sessionStorage.getItem(MEMO + '_id') || ''; } catch (e) { window.dash.ident = ''; }
       return lire('data.enc', res[0]).catch(function () { return lire('data-client.enc', res[0]); });
     }).then(function (plain) { afficher(JSON.parse(new TextDecoder().decode(plain))); });
   }
@@ -855,7 +856,7 @@ dash.draw('realisations', function (box) {
       ev.preventDefault();
       err.textContent = ''; btn.disabled = true; btn.textContent = 'Connexion…';
       deverrouiller(f.username.value, f.password.value).then(function (cle) {
-        try { (f.memo.checked ? localStorage : sessionStorage).setItem(MEMO, cle); } catch (e) {}
+        try { var st = f.memo.checked ? localStorage : sessionStorage; st.setItem(MEMO, cle); st.setItem(MEMO + '_id', String(f.username.value).trim().toLowerCase()); } catch (e) {}
         return ouvrir(cle);
       }).catch(function (e) {
         console.warn(e);
@@ -866,7 +867,7 @@ dash.draw('realisations', function (box) {
   }
   function sortir(ev) {
     if (ev) ev.preventDefault();
-    try { localStorage.removeItem(MEMO); sessionStorage.removeItem(MEMO); } catch (e) {}
+    try { [MEMO, MEMO + '_id'].forEach(function (k) { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch (e) {}
     location.reload();
   }
   document.getElementById('mw-sortir').addEventListener('click', sortir);
@@ -875,7 +876,7 @@ dash.draw('realisations', function (box) {
   var memo = null;
   try { memo = localStorage.getItem(MEMO) || sessionStorage.getItem(MEMO); } catch (e) {}
   if (memo) ouvrir(memo).catch(function () {
-    try { localStorage.removeItem(MEMO); sessionStorage.removeItem(MEMO); } catch (e) {}
+    try { [MEMO, MEMO + '_id'].forEach(function (k) { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch (e) {}
     connexion('Ton accès a changé : reconnecte-toi.');
   });
   else connexion();
