@@ -270,6 +270,14 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-fait { background: #F8FAFC !important; }
 .fd-fait-quand { grid-column: 2; font-size: 12px; color: #16a34a; font-weight: 700; }
 .fd-chk { grid-row: 1 / 4 !important; }
+/* Vue MorningWay : dernières actions de François */
+.fd-dern { border-radius: var(--cds-radius); padding: 12px 16px; }
+.fd-dern h3 { margin: 0 0 8px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.fd-dern ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.fd-dern li { display: flex; gap: 10px; }
+.fd-dern .fd-d { flex: none; min-width: 112px; color: #162A7A; font-weight: 700; font-size: 13px; }
+.fd-dern-vide { color: var(--color-fg-muted); }
+@media (max-width: 640px) { .fd-dern li { flex-direction: column; gap: 0; } }
 /* Avis sous chaque mail */
 .fd-avis { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px dashed #CBD5E1; display: flex; flex-direction: column; gap: 10px; }
 .fd-avis-q { margin: 0; font-weight: 700; font-size: 14px; }
@@ -317,6 +325,11 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <button type="button" class="fd-btn" id="fd-comme-client">Voir comme François</button>
   </div>
 
+  <div class="fd-dern fd-ag" data-vue="agence">
+    <h3><span class="fd-cad">🔒 MorningWay seulement</span> Dernières actions de François</h3>
+    <ol data-draw="dernieres"></ol>
+  </div>
+
   <nav class="fd-nav" aria-label="Sommaire">
     <ul>
       <li><a href="#planning-com">Planning de décembre</a></li>
@@ -337,7 +350,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <h2 class="fd-h2">Planning de communication · décembre 2026</h2>
     <div class="fd-leg">
       <span><b>Canal :</b> <i class="fd-sw" style="background:#2446C6"></i>Mail <i class="fd-sw" style="background:#16a34a"></i>WhatsApp <i class="fd-sw" style="background:#db2777"></i>Live Instagram <i class="fd-sw" style="background:#7c3aed"></i>Webconférence</span>
-      <span><b>Statut :</b> ✅ Envoyé · 📝 Brouillon prêt · ⏳ En attente de vous · ✏️ À préparer</span>
+      <span><b>Statut :</b> ✅ Envoyé · 👍 Validé par vous · 📝 Brouillon prêt · ⏳ En attente de vous · ✏️ À préparer</span>
       <span><b>Date :</b> ❓ encore à valider · heures de Paris</span>
     </div>
     <div class="fd-cal-scroll"><div class="fd-cal-grid" data-draw="planning"></div></div>
@@ -450,7 +463,7 @@ dash.draw('planning', function (box) {
     c.append(n);
     d.data.filter(function (r) { return r.jour === iso; }).forEach(function (r) {
       var e = el('div', 'e ' + (CL[r.canal] || 'm'));
-      e.append(el('b', 't', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (r.statut ? r.statut + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      e.append(el('b', 't', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (statutPlanning(r) ? statutPlanning(r) + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
       c.append(e);
     });
     box.append(c);
@@ -473,7 +486,7 @@ dash.draw('planningListe', function (box) {
     c.append(h);
     jours[iso].forEach(function (r) {
       var e = el('div', 'fd-cl-e ' + (CL[r.canal] || 'm'));
-      e.append(el('b', '', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (r.statut ? r.statut + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      e.append(el('b', '', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (statutPlanning(r) ? statutPlanning(r) + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
       c.append(e);
     });
     if (iso < auj) { pin.append(c); nPasses++; } else box.append(c);
@@ -485,7 +498,26 @@ dash.draw('planningListe', function (box) {
   }
 });
 // Avis sur les mails (Je valide / Besoin de modifications), partagés via la feuille Google.
-var fdAvis = {}, fdBrouillons = {};
+var fdAvis = {}, fdBrouillons = {}, fdHisto = null;
+// Planning : un mail validé par François passe à 👍 (sauf s'il est déjà envoyé ✅).
+function statutPlanning(r) {
+  if (r.statut === '✅') return r.statut;
+  var d = dash.data('avalider'); if (d.status !== 'ok') return r.statut;
+  var cle = r.jour + '|' + r.heure, ok = false;
+  d.data.forEach(function (g) { g.mails.forEach(function (m) { var a = fdAvis[g.groupe + ' · ' + m.titre]; if (m.planning === cle && a && a.avis === 'ok') ok = true; }); });
+  return ok ? '👍' : r.statut;
+}
+// Vue MorningWay : dernières actions de François (historique de la feuille).
+dash.draw('dernieres', function (box) {
+  box.replaceChildren();
+  if (!fdHisto) { box.append(el('li', 'fd-dern-vide', SUIVI_URL ? 'Chargement…' : 'Suivi non branché.')); return; }
+  if (!fdHisto.length) { box.append(el('li', 'fd-dern-vide', 'Aucune action de François pour l’instant.')); return; }
+  fdHisto.forEach(function (h) {
+    var li = el('li');
+    li.append(el('span', 'fd-d', quandFr(h.le)), el('span', '', (h.par === 'Test' ? '[TEST] ' : '') + h.quoi));
+    box.append(li);
+  });
+});
 function quandFr(iso) { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h '); }
 function envoyerAvis(cle, statut, texte, bouton) {
   if (!SUIVI_URL) { alert('Enregistrement indisponible pour le moment.'); return; }
@@ -592,6 +624,7 @@ function suivi(params) {
     if (!j.coches) throw new Error(j.erreur || 'feuille');
     fdCoches = {}; Object.keys(j.coches).forEach(function (k) { fdCoches[k] = j.coches[k].le; });
     if (j.avis) fdAvis = j.avis;
+    if (j.historique) fdHisto = j.historique;
     window.dispatchEvent(new Event('resize'));
   });
 }
