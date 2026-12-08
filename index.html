@@ -198,6 +198,17 @@ section[id], details[id] { scroll-margin-top: 64px; }
   .fd-ev-n { grid-column: 1 / 3; }
   .fd-kpi .fd-big { font-size: 30px; }
 }
+
+/* Code couleur de la vue MorningWay : bleu pointillé + cadenas = invisible pour le client. */
+.fd-legende { position: relative; background: #EEF2FF; border: 2px dashed #2446C6; border-radius: var(--cds-radius); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.fd-legende p { margin: 0; font-size: 14px; color: #162A7A; max-width: 70ch; }
+.fd-legende b { font-weight: 800; }
+.fd-cad { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #2446C6; border-radius: 999px; padding: 2px 9px; white-space: nowrap; vertical-align: 2px; }
+section.fd-ag-bloc { border: 2px dashed #2446C6; border-radius: var(--cds-radius); padding: 16px; background: #EEF2FF; }
+section.fd-ag-bloc::before { content: '🔒 Vu par MorningWay seulement'; display: inline-block; margin: 0 0 10px; font-size: 12px; font-weight: 700; color: #fff; background: #2446C6; border-radius: 999px; padding: 3px 10px; }
+.fd-ag { border: 2px dashed #2446C6 !important; background: #EEF2FF !important; }
+.fd-comme-client .fd-ag, .fd-comme-client [data-vue="agence"]:not(.fd-legende) { display: none !important; }
+.fd-comme-client .fd-legende { background: #fff; border-style: solid; border-color: var(--color-border-line); }
 </style>
 <div class="fd">
   <header class="fd-hero">
@@ -207,6 +218,11 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <p class="fd-lede">Retrouvez ici, au même endroit, tout ce que MorningWay prépare et pilote pour vous. Chaque sujet a son onglet ; ils s'ajoutent au fil des projets.</p>
   </header>
 
+  <div class="fd-legende" data-vue="agence">
+    <p data-draw="legende-txt"></p>
+    <button type="button" class="fd-btn" id="fd-comme-client">Voir comme François</button>
+  </div>
+
   <nav class="fd-nav" aria-label="Sommaire">
     <ul>
       <li><a href="#webi">Webinaire du 16/12</a></li>
@@ -215,7 +231,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
       <li><a href="#attentes">De votre côté</a></li>
       <li><a href="#liens">Liens utiles</a></li>
       <li><a href="#realisations">Ce qu'on a préparé</a></li>
-      <li class="fd-nav-ag" data-vue="agence"><a href="#vigilances">Vigilances (MorningWay)</a></li>
+      <li class="fd-nav-ag fd-ag-nav" data-vue="agence"><a href="#vigilances">Vigilances (MorningWay)</a></li>
       <li><a href="#planning-com">Planning de com</a></li>
       <li><a href="#ecran-accueil">Sur votre téléphone</a></li>
     </ul>
@@ -264,9 +280,9 @@ section[id], details[id] { scroll-margin-top: 64px; }
         <ul class="fd-list fd-real" data-draw="realisations" data-repli="4" data-repli-nom="réalisations"></ul>
       </section>
 
-      <section id="vigilances" data-vue="agence">
+      <section id="vigilances" class="fd-ag-bloc" data-vue="agence">
         <h2 class="fd-h2">Vigilances (vue MorningWay)</h2>
-        <p class="fd-sub">François ne voit pas ce bloc. Rouge : bloquant ; orange : à traiter avant le 16/12.</p>
+        <p class="fd-sub">Rouge : bloquant ; orange : à traiter avant le 16/12.</p>
         <ul class="fd-list fd-vig" data-draw="vigilances"></ul>
       </section>
     </div>
@@ -285,17 +301,17 @@ section[id], details[id] { scroll-margin-top: 64px; }
     </div>
   </details>
 
-  <p class="fd-agence" data-vue="agence">Vue MorningWay : les blocs en pointillés et les lignes « MorningWay » n'apparaissent pas pour François.</p>
 </div>
 <script>
 function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
-function tagAg(r, parent) { if (r.agence) parent.append(el('span', 'fd-tag-ag', 'MorningWay')); }
+function tagAg(r, parent) { if (r.agence) { var t = el('span', 'fd-cad', '🔒 MorningWay seulement'); t.style.marginLeft = '6px'; parent.append(t); } }
 var fdOuverts = {};
 // Listes longues repliées sur téléphone : au-delà de data-repli éléments, bouton « Voir les N autres ».
 function replier(box) {
   var n = +box.dataset.repli, cle = box.dataset.draw;
   var suiv = box.nextElementSibling; if (suiv && suiv.classList.contains('fd-plus')) suiv.remove();
-  var items = Array.prototype.filter.call(box.children, function (c) { return !c.classList.contains('fd-cal-jour'); });
+  var commeClient = !!box.closest('.fd-comme-client');
+  var items = Array.prototype.filter.call(box.children, function (c) { return !c.classList.contains('fd-cal-jour') && !(commeClient && c.classList.contains('fd-ag')); });
   Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('fd-cache'); });
   if (!n || fdOuverts[cle] || !window.matchMedia('(max-width: 640px)').matches || items.length <= n + 1) return;
   var reste = items.slice(n);
@@ -311,6 +327,22 @@ function replier(box) {
   b.addEventListener('click', function () { fdOuverts[cle] = true; replier(box); });
   box.after(b);
 }
+dash.draw('legende-txt', function (box) {
+  var comme = document.querySelector('.fd').classList.contains('fd-comme-client');
+  box.replaceChildren();
+  if (comme) { box.append(el('b', '', 'Aperçu : exactement ce que voit François.'), ' Les éléments réservés à MorningWay sont masqués.'); return; }
+  var c = el('span', 'fd-cad', '🔒'); 
+  box.append(el('b', '', 'Vue MorningWay.'), ' Tout ce qui est en bleu pointillé avec ', c, ' n’est visible que par nous ; le reste, François le voit aussi.');
+});
+(function () {
+  var b = document.getElementById('fd-comme-client'); if (!b) return;
+  // onclick (et non addEventListener) : un seul gestionnaire même si le code de la page est exécuté deux fois.
+  b.onclick = function () {
+    var root = document.querySelector('.fd'), on = root.classList.toggle('fd-comme-client');
+    b.textContent = on ? 'Revenir à la vue MorningWay' : 'Voir comme François';
+    window.dispatchEvent(new Event('resize')); // redessine la légende et les listes repliées
+  };
+})();
 var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 function jourFr(iso) { var d = new Date(iso + 'T12:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + iso.slice(8, 10) + '/' + iso.slice(5, 7); }
 
@@ -334,7 +366,7 @@ dash.draw('chiffres', function (box) {
   var d = dash.data('chiffres'); if (d.status !== 'ok') return;
   box.replaceChildren();
   d.data.forEach(function (r) {
-    var c = el('article', 'fd-card fd-kpi' + (r.agence ? ' fd-kpi-ag' : ''));
+    var c = el('article', 'fd-card fd-kpi' + (r.agence ? ' fd-ag' : ''));
     var l = el('p', 'fd-label', r.label); tagAg(r, l);
     c.append(l, el('p', 'fd-big', typeof r.valeur === 'number' ? r.valeur.toLocaleString('fr-FR') : (r.valeur || 'à confirmer')), el('p', 'fd-when', r.periode || ''));
     box.append(c);
@@ -347,7 +379,7 @@ dash.draw('calendrier', function (box) {
   var dernier = null;
   rows.forEach(function (r) {
     if (r.jour !== dernier) { box.append(el('li', 'fd-cal-jour', jourFr(r.jour))); dernier = r.jour; }
-    var cls = 'fd-ev' + (r.live ? ' fd-ev-live' : r.statut === 'Fait' ? ' fd-ev-ok' : r.statut === 'Programmé' ? ' fd-ev-prog' : '') + (r.agence ? ' fd-ev-ag' : '');
+    var cls = 'fd-ev' + (r.live ? ' fd-ev-live' : r.statut === 'Fait' ? ' fd-ev-ok' : r.statut === 'Programmé' ? ' fd-ev-prog' : '') + (r.agence ? ' fd-ag' : '');
     var li = el('li', cls);
     var h = el('span', 'fd-ev-h', r.quand); h.append(document.createElement('br'), el('span', 'fd-ev-c', r.canal));
     var t = el('p', 'fd-ev-t', r.titre); tagAg(r, t);
@@ -371,7 +403,7 @@ dash.draw('liens', function (box) {
   var d = dash.data('liens'); if (d.status !== 'ok') return;
   box.replaceChildren();
   d.data.forEach(function (r) {
-    var c = el('article', 'fd-card fd-lien' + (r.agence ? ' fd-kpi-ag' : ''));
+    var c = el('article', 'fd-card fd-lien' + (r.agence ? ' fd-ag' : ''));
     var a = el('a', '', r.titre); a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
     var h = el('h3'); h.append(a); tagAg(r, h);
     var b = el('button', 'fd-btn', 'Copier le lien'); b.type = 'button';
