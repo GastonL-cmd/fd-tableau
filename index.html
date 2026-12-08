@@ -293,7 +293,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
 
   <section id="attentes">
     <h2 class="fd-h2">Ce qu'on attend de votre côté</h2>
-    <p class="fd-sub">Touchez le rond vert quand c'est fait : la ligne est rayée et Gaston est prévenu sur WhatsApp.</p>
+    <p class="fd-sub">Touchez le rond vert quand c'est fait : la ligne est rayée et MorningWay est prévenu.</p>
     <ol class="fd-list fd-att" data-draw="attentes"></ol>
   </section>
 
@@ -439,10 +439,21 @@ dash.draw('avalider', function (box) {
   });
   ouverts.forEach(function (k) { var x = box.querySelector('[data-k="' + k + '"]'); if (x) x.open = true; });
 });
-// Attentes : la coche raye la ligne (mémorisée sur l'appareil) et prévient Gaston sur WhatsApp.
-var FD_CLE_FAIT = 'mw_fd_fait';
-function faitsLire() { try { return JSON.parse(localStorage.getItem(FD_CLE_FAIT) || '{}'); } catch (e) { return {}; } }
-function faitsEcrire(f) { try { localStorage.setItem(FD_CLE_FAIT, JSON.stringify(f)); } catch (e) {} }
+// Attentes : la coche raye la ligne. Avec la feuille Google (SUIVI_URL), la coche est partagée :
+// François coche, Gaston voit la ligne rayée chez lui et reçoit un mail. Sans feuille, la coche reste sur l'appareil.
+var SUIVI_URL = 'https://script.google.com/macros/s/AKfycbyQYOaKqw4WwqCWNO8aFyv_GcL1B1UgfONtH-oq0asARtsqvOa1kxTU6y_qo-QFIUe1/exec', FD_CLE_FAIT = 'mw_fd_fait', fdCoches = null;
+function faitsLocaux() { try { return JSON.parse(localStorage.getItem(FD_CLE_FAIT) || '{}'); } catch (e) { return {}; } }
+function faitsLocauxEcrire(f) { try { localStorage.setItem(FD_CLE_FAIT, JSON.stringify(f)); } catch (e) {} }
+function suivi(params) {
+  var q = 't=' + encodeURIComponent(dash.jeton || '') + (params || '');
+  return fetch(SUIVI_URL + '?' + q, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.coches) throw new Error(j.erreur || 'feuille');
+    fdCoches = {}; Object.keys(j.coches).forEach(function (k) { fdCoches[k] = j.coches[k].le; });
+    window.dispatchEvent(new Event('resize'));
+  });
+}
+if (SUIVI_URL) { suivi('').catch(function (e) { console.warn('coches', e); }); setInterval(function () { suivi('').catch(function () {}); }, 120000); }
+function faitsLire() { return fdCoches || faitsLocaux(); }
 dash.draw('attentes', function (box) {
   var d = dash.data('attentes'); if (d.status !== 'ok') return;
   box.replaceChildren();
@@ -453,17 +464,20 @@ dash.draw('attentes', function (box) {
     var b = el('button', 'fd-chk', fait ? '✓' : ''); b.type = 'button';
     b.setAttribute('aria-label', fait ? 'Marquer comme non fait' : 'Marquer comme fait');
     b.onclick = function () {
-      var f = faitsLire();
-      if (f[r.titre]) { delete f[r.titre]; faitsEcrire(f); }
-      else {
-        f[r.titre] = new Date().toISOString(); faitsEcrire(f);
-        window.open('https://wa.me/33658039475?text=' + encodeURIComponent('✅ C’est fait : ' + r.titre + ' (envoyé depuis fd.morningway.fr)'), '_blank', 'noopener');
+      var etat = !faitsLire()[r.titre];
+      // Affichage immédiat, puis enregistrement.
+      var f = Object.assign({}, faitsLire()); if (etat) f[r.titre] = new Date().toISOString(); else delete f[r.titre];
+      if (SUIVI_URL) {
+        fdCoches = f; window.dispatchEvent(new Event('resize'));
+        suivi('&action=coche&etat=' + (etat ? 1 : 0) + '&titre=' + encodeURIComponent(r.titre)).catch(function () {
+          alert('La coche n’a pas pu être enregistrée. Réessayez dans un instant.');
+          suivi('').catch(function () {});
+        });
+      } else {
+        faitsLocauxEcrire(f); window.dispatchEvent(new Event('resize'));
       }
-      dash.draw && window.dispatchEvent(new Event('resize'));
     };
-    li.append(b, el('b', '', r.titre));
-    var bas = el('span', 'fd-det', r.detail || '');
-    li.append(bas);
+    li.append(b, el('b', '', r.titre), el('span', 'fd-det', r.detail || ''));
     if (fait) li.append(el('span', 'fd-fait-quand', 'Fait le ' + new Date(fait).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h ')));
     box.append(li);
   });
@@ -640,7 +654,7 @@ dash.draw('realisations', function (box) {
       crypto.subtle.importKey('raw', b64u(cleB64), 'AES-GCM', false, ['decrypt']),
       crypto.subtle.digest('SHA-256', new TextEncoder().encode('live:' + cleB64))
     ]).then(function (res) {
-      token = hex(res[1]).slice(0, 32);
+      token = hex(res[1]).slice(0, 32); window.dash.jeton = token;
       return lire('data.enc', res[0]).catch(function () { return lire('data-client.enc', res[0]); });
     }).then(function (plain) { afficher(JSON.parse(new TextDecoder().decode(plain))); });
   }
