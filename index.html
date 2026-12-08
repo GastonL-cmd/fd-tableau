@@ -218,13 +218,44 @@ section[id], details[id] { scroll-margin-top: 64px; }
   .fd-av > summary, .fd-av-body { padding-left: 12px; padding-right: 12px; }
   .fd-mail-txt { padding: 12px; font-size: 14px; }
 }
+
+/* Calendrier façon PDF du planning */
+.fd-leg { display: flex; gap: 8px 22px; flex-wrap: wrap; margin: 0 0 12px; font-size: 13px; color: #3b4456; }
+.fd-leg b { color: #1d2433; }
+.fd-sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 6px; }
+.fd-cal-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 10px; }
+.fd-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #d6dbe6; border-left: 1px solid #d6dbe6; min-width: 760px; font-size: 12.5px; line-height: 1.35; color: #1d2433; }
+.fd-cal-grid .h { background: #2446C6; color: #fff; font-weight: 700; text-align: center; padding: 7px 0; font-size: 12px; letter-spacing: .04em; border-right: 1px solid #2446C6; }
+.fd-cal-grid .d { border-right: 1px solid #d6dbe6; border-bottom: 1px solid #d6dbe6; min-height: 112px; padding: 6px 7px; background: #fff; min-width: 0; }
+.fd-cal-grid .d.past, .fd-cal-grid .d.out { background: #f6f7fa; }
+.fd-cal-grid .d.out .n { color: #a0a7b4; }
+.fd-cal-grid .d.auj { box-shadow: inset 0 0 0 2px #2446C6; }
+.fd-cal-grid .n { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+.fd-cal-grid .n em { font-style: normal; font-weight: 700; color: #2446C6; font-size: 10px; margin-left: 3px; }
+.fd-cal-grid .e { border-left: 3px solid #999; padding: 1px 0 1px 6px; margin-bottom: 5px; border-radius: 1px; overflow-wrap: anywhere; }
+.fd-cal-grid .e b.t { margin-right: 1px; }
+.fd-cal-grid .m { border-color: #2446C6; } .fd-cal-grid .w { border-color: #16a34a; } .fd-cal-grid .ig { border-color: #db2777; } .fd-cal-grid .wc { border-color: #7c3aed; }
+.fd-cal-hint { display: none; margin: 8px 0 0; font-size: 12px; color: var(--color-fg-muted); }
+@media (max-width: 760px) { .fd-cal-hint { display: block; } }
+/* Attentes : coche verte, ligne rayée */
+.fd-att li { grid-template-columns: 34px 1fr !important; align-items: start; }
+.fd-chk { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #16a34a; background: #fff; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.fd-chk:hover { background: #DCFCE7; }
+.fd-fait .fd-chk { background: #16a34a; }
+.fd-fait b, .fd-fait .fd-det { text-decoration: line-through; color: #94A3B8; }
+.fd-fait { background: #F8FAFC !important; }
+.fd-fait-quand { grid-column: 2; font-size: 12px; color: #16a34a; font-weight: 700; }
+.fd-chk { grid-row: 1 / 4 !important; }
+/* Accueil : une phrase par ligne sur ordinateur */
+.fd-phr { display: block; }
+@media (min-width: 700px) { .fd-phr { white-space: nowrap; } }
 </style>
 <div class="fd">
   <header class="fd-hero">
     <div class="fd-brands"><p class="fd-wm"><span>Morning</span><span>Way</span></p><span class="fd-x">×</span><img class="fd-logo" src="logo-client.png" alt="FD Invest"></div>
     <p class="fd-kicker">Espace client · FD Invest</p>
     <h1 class="fd-title">Bienvenue dans votre espace MorningWay</h1>
-    <p class="fd-lede">Retrouvez ici tout ce que MorningWay prépare et pilote pour vous. Chaque sujet a son onglet ; ils s'ajoutent au fil des projets.</p>
+    <p class="fd-lede"><span class="fd-phr">Retrouvez ici tout ce que MorningWay prépare et pilote pour vous.</span> <span class="fd-phr">Chaque sujet a son onglet ; ils s'ajoutent au fil des projets.</span></p>
   </header>
 
   <div class="fd-legende" data-vue="agence">
@@ -235,8 +266,10 @@ section[id], details[id] { scroll-margin-top: 64px; }
   <nav class="fd-nav" aria-label="Sommaire">
     <ul>
       <li><a href="#planning-com">Planning de décembre</a></li>
+      <li><a href="#attentes">De votre côté</a></li>
       <li><a href="#a-valider">À valider</a></li>
-      <li><a href="#webi">Webinaire du 16 décembre</a></li>
+      <li><a href="#liens">Liens utiles</a></li>
+      <li><a href="#realisations">Ce qu'on a préparé</a></li>
       <li><a href="#ecran-accueil">Sur votre téléphone</a></li>
     </ul>
   </nav>
@@ -248,11 +281,20 @@ section[id], details[id] { scroll-margin-top: 64px; }
 
   <section id="planning-com">
     <h2 class="fd-h2">Planning de communication · décembre 2026</h2>
-    <p class="fd-sub">Tous les envois du mois, heure de Paris. Une couleur par canal ; ❓ = date encore à valider.</p>
-    <p class="fd-pl-leg"><span class="fd-pl-c fd-pl-Mail">Mail</span><span class="fd-pl-c fd-pl-WhatsApp">WhatsApp</span><span class="fd-pl-c fd-pl-Instagram">Live Instagram</span><span class="fd-pl-c fd-pl-Webconference">Webconférence</span></p>
-    <div class="fd-mois-head"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-    <div data-draw="planning"></div>
+    <div class="fd-leg">
+      <span><b>Canal :</b> <i class="fd-sw" style="background:#2446C6"></i>Mail <i class="fd-sw" style="background:#16a34a"></i>WhatsApp <i class="fd-sw" style="background:#db2777"></i>Live Instagram <i class="fd-sw" style="background:#7c3aed"></i>Webconférence</span>
+      <span><b>Statut :</b> ✅ Envoyé · 📝 Brouillon prêt · ⏳ En attente de vous · ✏️ À préparer</span>
+      <span><b>Date :</b> ❓ encore à valider · heures de Paris</span>
+    </div>
+    <div class="fd-cal-scroll"><div class="fd-cal-grid" data-draw="planning"></div></div>
+    <p class="fd-cal-hint">Faites glisser le calendrier vers la gauche pour voir toute la semaine.</p>
     <a class="fd-btn fd-pl-pdf" href="https://drive.google.com/file/d/1YK_jsp7bc77_mDR6G2FyguzC0LBhCM6g/view" target="_blank" rel="noopener">Ouvrir le planning en PDF</a>
+  </section>
+
+  <section id="attentes">
+    <h2 class="fd-h2">Ce qu'on attend de votre côté</h2>
+    <p class="fd-sub">Touchez le rond vert quand c'est fait : la ligne est rayée et Gaston est prévenu sur WhatsApp.</p>
+    <ol class="fd-list fd-att" data-draw="attentes"></ol>
   </section>
 
   <section id="a-valider">
@@ -261,23 +303,14 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <div data-draw="avalider"></div>
   </section>
 
-  <section id="webi">
-    <h2 class="fd-h2">Webinaire du 16 décembre (à venir)</h2>
-    <p class="fd-sub">« Agenda 2030 : ce qui se prépare, et comment investir face à ça », mercredi 16 décembre à 21 h (Paris), avec Rémy Aubard.</p>
-    <div class="fd-blocs">
-      <div id="attentes">
-        <h3 class="fd-h3">Ce qu'on attend de votre côté</h3>
-        <ol class="fd-list fd-att" data-draw="attentes"></ol>
-      </div>
-      <div id="liens">
-        <h3 class="fd-h3">Les liens utiles du moment</h3>
-        <div class="fd-grid" data-draw="liens"></div>
-      </div>
-      <div id="realisations">
-        <h3 class="fd-h3">Ce que MorningWay a préparé</h3>
-        <ul class="fd-list fd-real" data-draw="realisations" data-repli="4" data-repli-nom="réalisations"></ul>
-      </div>
-    </div>
+  <section id="liens">
+    <h2 class="fd-h2">Les liens utiles du moment</h2>
+    <div class="fd-grid" data-draw="liens"></div>
+  </section>
+
+  <section id="realisations">
+    <h2 class="fd-h2">Ce que MorningWay a préparé</h2>
+    <ul class="fd-list fd-real" data-draw="realisations" data-repli="4" data-repli-nom="réalisations"></ul>
   </section>
 
   <details class="fd-guide" id="ecran-accueil">
@@ -346,30 +379,27 @@ dash.draw('onglets', function (box) {
     box.append(c);
   });
 });
-// Planning : grille du mois (lundi 30/11 → dimanche 03/01) ; sur téléphone, seuls les jours avec un envoi.
+// Planning : même grille que le PDF (lundi 30/11 → dimanche 03/01), défilement horizontal sur téléphone.
 dash.draw('planning', function (box) {
   var d = dash.data('planning'); if (d.status !== 'ok') return;
   box.replaceChildren();
-  var CL = { 'Mail': 'Mail', 'WhatsApp': 'WhatsApp', 'Live Instagram': 'Instagram', 'Webconférence': 'Webconference' };
+  ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'].forEach(function (j) { box.append(el('div', 'h', j)); });
+  var CL = { 'Mail': 'm', 'WhatsApp': 'w', 'Live Instagram': 'ig', 'Webconférence': 'wc' };
+  var MOIS = { '11': 'NOV.', '12': 'DÉC.', '01': 'JANV.' };
   var auj = aujourdhuiParis(), t0 = Date.parse('2026-11-30T12:00:00Z');
-  for (var s = 0; s < 5; s++) {
-    var sem = el('div', 'fd-mois-sem');
-    for (var j = 0; j < 7; j++) {
-      var iso = isoUTC(t0 + (s * 7 + j) * 86400000), dt = new Date(iso + 'T12:00:00Z');
-      var evs = d.data.filter(function (r) { return r.jour === iso; });
-      var cls = 'fd-jour' + (iso.slice(5, 7) !== '12' ? ' fd-jour-hors' : '') + (iso < auj ? ' fd-jour-passe' : '') + (iso === auj ? ' fd-jour-auj' : '') + (evs.length ? '' : ' fd-jour-vide');
-      var c = el('div', cls);
-      var n = el('span', 'fd-jour-n');
-      n.append(el('span', 'fd-jc', String(dt.getUTCDate()) + (iso === '2027-01-01' ? ' janv.' : '')), el('span', 'fd-jl', JOURS[dt.getUTCDay()] + ' ' + iso.slice(8, 10) + '/' + iso.slice(5, 7) + (iso === auj ? ' · aujourd’hui' : '')));
-      c.append(n);
-      evs.forEach(function (r) {
-        var e = el('div', 'fd-e fd-pl-' + (CL[r.canal] || 'Mail'));
-        e.append(el('b', '', r.heure + ' · ' + r.canal), document.createTextNode(r.titre + (r.avalider ? ' ❓' : '')));
-        c.append(e);
-      });
-      sem.append(c);
-    }
-    box.append(sem);
+  for (var i = 0; i < 35; i++) {
+    var iso = isoUTC(t0 + i * 86400000), jour = +iso.slice(8, 10), mois = iso.slice(5, 7);
+    var c = el('div', 'd' + (mois !== '12' ? ' out' : iso < auj ? ' past' : '') + (iso === auj ? ' auj' : ''));
+    var n = el('div', 'n', String(jour));
+    if (i === 0 || jour === 1) n.append(el('em', '', MOIS[mois]));
+    if (iso === auj) n.append(el('em', '', 'AUJOURD’HUI'));
+    c.append(n);
+    d.data.filter(function (r) { return r.jour === iso; }).forEach(function (r) {
+      var e = el('div', 'e ' + (CL[r.canal] || 'm'));
+      e.append(el('b', 't', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (r.statut ? r.statut + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      c.append(e);
+    });
+    box.append(c);
   }
 });
 // Mini mise en forme des mails : **gras**, *italique*, [BOUTON].
@@ -409,12 +439,32 @@ dash.draw('avalider', function (box) {
   });
   ouverts.forEach(function (k) { var x = box.querySelector('[data-k="' + k + '"]'); if (x) x.open = true; });
 });
+// Attentes : la coche raye la ligne (mémorisée sur l'appareil) et prévient Gaston sur WhatsApp.
+var FD_CLE_FAIT = 'mw_fd_fait';
+function faitsLire() { try { return JSON.parse(localStorage.getItem(FD_CLE_FAIT) || '{}'); } catch (e) { return {}; } }
+function faitsEcrire(f) { try { localStorage.setItem(FD_CLE_FAIT, JSON.stringify(f)); } catch (e) {} }
 dash.draw('attentes', function (box) {
   var d = dash.data('attentes'); if (d.status !== 'ok') return;
   box.replaceChildren();
-  d.data.forEach(function (r, i) {
-    var li = el('li');
-    li.append(el('span', 'fd-num', String(i + 1)), el('b', '', r.titre), el('span', 'fd-det', r.detail || ''));
+  var faits = faitsLire();
+  d.data.forEach(function (r) {
+    var fait = faits[r.titre];
+    var li = el('li', fait ? 'fd-fait' : '');
+    var b = el('button', 'fd-chk', fait ? '✓' : ''); b.type = 'button';
+    b.setAttribute('aria-label', fait ? 'Marquer comme non fait' : 'Marquer comme fait');
+    b.onclick = function () {
+      var f = faitsLire();
+      if (f[r.titre]) { delete f[r.titre]; faitsEcrire(f); }
+      else {
+        f[r.titre] = new Date().toISOString(); faitsEcrire(f);
+        window.open('https://wa.me/33658039475?text=' + encodeURIComponent('✅ C’est fait : ' + r.titre + ' (envoyé depuis fd.morningway.fr)'), '_blank', 'noopener');
+      }
+      dash.draw && window.dispatchEvent(new Event('resize'));
+    };
+    li.append(b, el('b', '', r.titre));
+    var bas = el('span', 'fd-det', r.detail || '');
+    li.append(bas);
+    if (fait) li.append(el('span', 'fd-fait-quand', 'Fait le ' + new Date(fait).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h ')));
     box.append(li);
   });
 });
@@ -550,7 +600,7 @@ dash.draw('realisations', function (box) {
       var hd = dernierInscrit ? heureExacte(dernierInscrit) : '—', cd = hd.indexOf(' · ');
       lignes.push({ alerte: false, parts: [['Inscriptions en direct (GHL)', 1], ['Direct', 2], [' : dernier inscrit le '], [cd < 0 ? hd : hd.slice(0, cd)], [(cd < 0 ? '' : hd.slice(cd)) + ' · à la minute', 1]] });
     }
-    if (!lignes.length) lignes.push({ alerte: false, txt: 'Chiffres publiés le ' + new Date(publieIso).toLocaleString('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' (Maroc)' });
+    if (!lignes.length) lignes.push({ alerte: false, txt: 'Mis à jour le ' + new Date(publieIso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h ') + ' (heure de Paris)' });
     var box = b.querySelector('.mw-badge-txt'); box.replaceChildren();
     lignes.forEach(function (l) {
       var d = document.createElement('span'); d.className = 'mw-src' + (l.alerte ? ' mw-src-alerte' : '');
@@ -609,7 +659,7 @@ dash.draw('realisations', function (box) {
     var s = root.querySelector('script'); var code = s.textContent; s.remove();
     (new Function(code))();
     document.getElementById('mw-foot').hidden = false;
-    document.getElementById('mw-maj').textContent = 'Chiffres publiés le ' + bundle.publie;
+    document.getElementById('mw-maj').textContent = 'Mis à jour le ' + bundle.publie;
     dessiner();
     chargerDirect();
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(dessiner, 200); });
