@@ -173,6 +173,16 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: #94A3B8; }
 .fd-dot-haut { background: var(--color-bad); }
 .fd-dot-moyen { background: #F59E0B; }
+.fd-st-Validé { background: #DCFCE7; color: #166534; }
+/* Planning de com : une couleur par canal */
+.fd-pl-leg { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--cds-gap-md); }
+.fd-pl-c { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--color-border-line); border-left: 4px solid; }
+.fd-pl-Mail { border-left-color: #2446C6 !important; }
+.fd-pl-WhatsApp { border-left-color: #16a34a !important; }
+.fd-pl-Instagram { border-left-color: #db2777 !important; }
+.fd-pl-Webconference { border-left-color: #7c3aed !important; }
+.fd-pl-q { font-size: 13px; font-weight: 700; color: #92400E; white-space: nowrap; }
+.fd-pl-pdf { display: inline-block; margin-top: 14px; text-decoration: none; color: #2446C6; }
 .fd-encours { background: #fff; border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); color: var(--color-fg-muted); margin: 0; }
 
 /* Listes longues repliées sur téléphone (brique commune) */
@@ -259,7 +269,7 @@ section.fd-ag-bloc::before { content: '🔒 Vu par MorningWay seulement'; displa
 
       <section id="calendrier">
         <h2 class="fd-h2">Le calendrier jusqu'au direct</h2>
-        <p class="fd-sub">Heures de Paris. « Proposé » : prêt, en attente de validation. Les envois programmés passent en « Fait » d'eux-mêmes une fois l'heure passée.</p>
+        <p class="fd-sub">Heures de Paris. « Validé » : date validée, envoi pas encore programmé. Les envois programmés passent en « Fait » d'eux-mêmes une fois l'heure passée.</p>
         <ul class="fd-cal" data-draw="calendrier" data-repli="5" data-repli-nom="rendez-vous"></ul>
       </section>
 
@@ -289,8 +299,11 @@ section.fd-ag-bloc::before { content: '🔒 Vu par MorningWay seulement'; displa
   </section>
 
   <section id="planning-com">
-    <h2 class="fd-h2">Planning de communication</h2>
-    <p class="fd-encours">En préparation : le planning de décembre est en cours de mise à jour. Il s'affichera ici, canal par canal.</p>
+    <h2 class="fd-h2">Planning de communication · décembre</h2>
+    <p class="fd-sub">Heures de Paris. Un envoi par ligne, avec son canal. ❓ = date encore à valider.</p>
+    <p class="fd-pl-leg"><span class="fd-pl-c fd-pl-Mail">Mail</span><span class="fd-pl-c fd-pl-WhatsApp">WhatsApp</span><span class="fd-pl-c fd-pl-Instagram">Live Instagram</span><span class="fd-pl-c fd-pl-Webconference">Webconférence</span></p>
+    <ul class="fd-cal fd-pl" data-draw="planning" data-repli="6" data-repli-nom="envois"></ul>
+    <a class="fd-btn fd-pl-pdf" href="https://drive.google.com/file/d/1YK_jsp7bc77_mDR6G2FyguzC0LBhCM6g/view" target="_blank" rel="noopener">Ouvrir le planning en PDF</a>
   </section>
 
   <details class="fd-guide" id="ecran-accueil">
@@ -386,6 +399,21 @@ dash.draw('calendrier', function (box) {
     var s = el('span', 'fd-statut fd-st-' + r.statut, r.statut);
     li.append(h, t, s);
     if (r.note) li.append(el('p', 'fd-ev-n', r.note));
+    box.append(li);
+  });
+  replier(box);
+});
+dash.draw('planning', function (box) {
+  var d = dash.data('planning'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  var CL = { 'Mail': 'Mail', 'WhatsApp': 'WhatsApp', 'Live Instagram': 'Instagram', 'Webconférence': 'Webconference' };
+  var dernier = null;
+  d.data.forEach(function (r) {
+    if (r.jour !== dernier) { box.append(el('li', 'fd-cal-jour', jourFr(r.jour))); dernier = r.jour; }
+    var li = el('li', 'fd-ev fd-pl-' + (CL[r.canal] || 'Mail'));
+    var h = el('span', 'fd-ev-h', r.heure); h.append(document.createElement('br'), el('span', 'fd-ev-c', r.canal));
+    var t = el('p', 'fd-ev-t', (r.statut ? r.statut + ' ' : '') + r.titre);
+    li.append(h, t, r.avalider ? el('span', 'fd-pl-q', '❓ À valider') : el('span'));
     box.append(li);
   });
   replier(box);
