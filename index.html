@@ -308,6 +308,50 @@ section[id], details[id] { scroll-margin-top: 64px; }
   .fd-att li { grid-template-columns: 44px 1fr !important; }
   .fd-lien h3 a { display: inline-block; padding: 8px 0; }
 }
+/* Blogs : cartes avec pastille, puis une page par site */
+.fd-blog-card { position: relative; padding-right: 64px; cursor: pointer; text-align: left; font: inherit; }
+.fd-blog-url { font-size: 13px; color: var(--color-fg-muted); font-family: "JetBrains Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+.fd-pastille { position: absolute; top: 14px; right: 14px; min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px; background: #EA580C; color: #fff; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(234, 88, 12, .35); }
+.fd-pastille-ok { background: #16a34a; box-shadow: 0 2px 8px rgba(22, 163, 74, .3); }
+.fd-pastille-bulle { position: absolute; top: 50px; right: 10px; z-index: 3; max-width: 220px; background: #0F172A; color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.35; padding: 7px 10px; border-radius: 8px; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.fd-blog-card:hover .fd-pastille-bulle, .fd-blog-card:focus-visible .fd-pastille-bulle { opacity: 1; transform: none; }
+.fd-blog-resume { font-size: 13px; font-weight: 700; color: #9A3412; }
+.fd-blog-resume.ok { color: #15803D; }
+.fd.fd-en-blog > *:not(.fd-blogpage):not(.fd-legende) { display: none !important; }
+.fd-blogpage[hidden] { display: none; }
+.fd-blogpage { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.fd-retour { font: inherit; font-size: 14px; font-weight: 700; color: #2446C6; background: #fff; border: 1px solid #C7D2FE; border-radius: 999px; padding: 9px 16px; cursor: pointer; align-self: flex-start; min-height: 40px; }
+.fd-retour:hover { background: #EEF2FF; }
+.fd-bp-head { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xl) var(--cds-pad-lg); }
+.fd-bp-head .fd-title { margin: 0 0 8px; text-align: left; }
+.fd-bp-head a { font-weight: 700; color: #2446C6; overflow-wrap: anywhere; }
+.fd-bp-head p { margin: 6px 0 0; color: var(--color-fg-muted); }
+.fd-etat { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.fd-etat article { background: #fff; border: 1px solid var(--color-border-line); border-left: 5px solid #16a34a; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fd-etat article.att { border-left-color: #F59E0B; }
+.fd-etat h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.fd-etat p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.fd-etat-i { width: 22px; height: 22px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.att .fd-etat-i { background: #F59E0B; }
+.fd-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fd-tl li { background: #fff; border: 1px solid var(--color-border-line); border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; }
+.fd-tl .fd-d { grid-row: 1 / 4; font-size: 12px; font-weight: 700; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.fd-tl b { font-size: 15.5px; }
+.fd-aa { font-size: 14px; line-height: 1.5; display: grid; grid-template-columns: 52px 1fr; gap: 2px 8px; }
+.fd-aa span { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding-top: 3px; }
+.fd-aa .av { color: #9A3412; } .fd-aa .ap { color: #15803D; }
+.fd-tl-st { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: #E0E7FF; color: #1E3A8A; margin-left: 6px; vertical-align: 2px; }
+.fd-tl-tech { font-size: 12.5px; color: var(--color-fg-muted); }
+.fd-tl-tech { grid-column: 2; color: #2446C6; }
+.fd-comme-client .fd-tl-ag { display: none; }
+.fd-bp-vide { background: #fff; border: 1px dashed #CBD5E1; border-radius: 12px; padding: 14px 16px; color: var(--color-fg-muted); margin: 0; }
+@media (max-width: 640px) {
+  .fd-bp-head { padding: var(--cds-pad-lg) var(--cds-pad-md); }
+  .fd-tl li { grid-template-columns: 1fr; }
+  .fd-tl .fd-d { grid-row: auto; padding: 0; }
+  .fd-tl-tech { grid-column: auto; }
+  .fd-aa { grid-template-columns: 46px 1fr; }
+}
 /* Accueil : une phrase par ligne sur ordinateur */
 .fd-phr { display: block; }
 @media (min-width: 700px) { .fd-phr { white-space: nowrap; } }
@@ -335,6 +379,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
       <li><a href="#planning-com">Planning de décembre</a></li>
       <li><a href="#attentes">De votre côté</a></li>
       <li><a href="#a-valider">À valider</a></li>
+      <li><a href="#blogs">Blogs</a></li>
       <li><a href="#liens">Liens utiles</a></li>
       <li><a href="#realisations">Ce qu'on a préparé</a></li>
       <li><a href="#ecran-accueil">Sur votre téléphone</a></li>
@@ -370,6 +415,12 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <div data-draw="avalider"></div>
   </section>
 
+  <section id="blogs">
+    <h2 class="fd-h2">Blogs</h2>
+    <p class="fd-sub">Tes deux sites : leur état, ce qui a été fait, et ce qu'on attend de toi. La pastille indique le nombre d'actions qui t'attendent.</p>
+    <div class="fd-grid" data-draw="blogs"></div>
+  </section>
+
   <section id="liens">
     <h2 class="fd-h2">Les liens utiles du moment</h2>
     <div class="fd-grid" data-draw="liens"></div>
@@ -388,6 +439,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
     </div>
   </details>
   <span hidden data-draw="phrases"></span>
+  <div class="fd-blogpage" hidden data-draw="blogPage"></div>
 </div>
 <script>
 function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -679,6 +731,111 @@ dash.draw('realisations', function (box) {
   box.replaceChildren();
   d.data.slice().reverse().forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-d', r.date), el('span', '', r.texte)); box.append(li); });
   replier(box);
+});
+// ——— Blogs : une carte par site (pastille = actions de François non cochées), puis une page dédiée par site.
+// Données : data.blogs, construit par build.mjs depuis les journal-interventions.json de 01_Livrables.
+var fdBlog = null;
+function commeClient() { return document.querySelector('.fd').classList.contains('fd-comme-client'); }
+function cleBlog(b, a) { return 'Site ' + b.site + ' · ' + a.titre; }
+function blogAttentes(b) { return b.attentes.filter(function (a) { return !(a.agence && commeClient()); }); }
+function blogRestant(b) { var f = faitsLire(); return blogAttentes(b).filter(function (a) { return !f[cleBlog(b, a)]; }).length; }
+function dateFr(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
+function ouvrirBlog(id, push) {
+  fdBlog = id;
+  document.querySelector('.fd').classList.toggle('fd-en-blog', !!id);
+  if (push) history.pushState({ fdBlog: id }, '');
+  window.dispatchEvent(new Event('resize'));
+  window.scrollTo(0, 0);
+}
+window.onpopstate = function (ev) { ouvrirBlog(ev.state && ev.state.fdBlog || null, false); };
+dash.draw('blogs', function (box) {
+  var d = dash.data('blogs'); if (d.status !== 'ok') return;
+  box.replaceChildren();
+  d.data.forEach(function (b) {
+    var n = blogRestant(b), aConf = commeClient() ? 0 : b.attentes.filter(function (a) { return a.a_confirmer; }).length;
+    var c = el('button', 'fd-card fd-blog-card'); c.type = 'button';
+    var txt = n ? n + (n > 1 ? ' actions t’attendent' : ' action t’attend') : 'Rien ne t’attend';
+    var p = el('span', 'fd-pastille' + (n ? '' : ' fd-pastille-ok'), n ? String(n) : '✓');
+    p.title = txt; p.setAttribute('aria-label', txt);
+    c.append(p, el('span', 'fd-pastille-bulle', txt + (aConf ? ' (dont ' + aConf + ' à confirmer par Gaston, invisibles pour François)' : '')));
+    c.append(el('span', 'fd-statut fd-statut-ok', 'État au ' + dateFr(b.etat && b.etat.date)), el('h3', '', b.titre), el('span', 'fd-blog-url', b.site));
+    var nFait = b.interventions.filter(function (r) { return r.statut === 'Fait' && !(r.agence && commeClient()); }).length;
+    c.append(el('p', '', nFait + ' interventions faites. État du site, détail des travaux et ce qu’on attend de toi.'));
+    c.append(el('span', 'fd-blog-resume' + (n ? '' : ' ok'), txt), el('span', 'fd-card-go', 'Ouvrir →'));
+    c.onclick = function () { ouvrirBlog(b.id, true); };
+    box.append(c);
+  });
+});
+dash.draw('blogPage', function (box) {
+  var d = dash.data('blogs');
+  var b = fdBlog && d.status === 'ok' ? d.data.filter(function (x) { return x.id === fdBlog; })[0] : null;
+  box.hidden = !b; box.replaceChildren(); if (!b) return;
+  var retour = el('button', 'fd-retour', '← Retour à l’accueil'); retour.type = 'button';
+  retour.onclick = function () { history.back(); };
+  var head = el('header', 'fd-bp-head');
+  head.append(el('p', 'fd-kicker', 'Blogs · ' + b.titre), el('h1', 'fd-title', b.titre));
+  var lien = el('a', '', b.url.replace(/^https:\/\//, '')); lien.href = b.url; lien.target = '_blank'; lien.rel = 'noopener';
+  var pl = el('p'); pl.append('Ton site : ', lien); head.append(pl);
+  if (b.etat) head.append(el('p', '', 'État relevé par MorningWay le ' + dateFr(b.etat.date) + '.'));
+  box.append(retour, head);
+
+  // 1. État du site aujourd'hui
+  var s1 = el('section'); s1.append(el('h2', 'fd-h2', 'Ton site aujourd’hui'));
+  var g = el('div', 'fd-etat');
+  ((b.etat && b.etat.points) || []).forEach(function (pt) {
+    var a = el('article', pt.statut === 'ok' ? '' : 'att'), h = el('h3');
+    h.append(el('span', 'fd-etat-i', pt.statut === 'ok' ? '✓' : '!'), pt.theme);
+    a.append(h, el('p', '', pt.texte)); g.append(a);
+  });
+  s1.append(g); box.append(s1);
+
+  // 2. Ce qui a été fait (du plus récent au plus ancien ; vue MorningWay : aussi le prévu, en bleu pointillé)
+  var s2 = el('section'); s2.append(el('h2', 'fd-h2', 'Ce que MorningWay a fait'));
+  s2.append(el('p', 'fd-sub', 'Chaque intervention, avec la situation avant et après.'));
+  var ul = el('ul', 'fd-tl');
+  b.interventions.map(function (r, i) { return [r, i]; }).sort(function (x, y) {
+    return (y[0].date || '0000').localeCompare(x[0].date || '0000') || x[1] - y[1];
+  }).forEach(function (x) {
+    var r = x[0], li = el('li', r.agence ? 'fd-ag' : '');
+    li.append(el('span', 'fd-d', r.date ? dateFr(r.date) : '—'));
+    var t = el('b', '', r.titre);
+    if (r.statut !== 'Fait') t.append(el('span', 'fd-tl-st', r.statut));
+    if (r.agence) tagAg(r, t);
+    li.append(t);
+    if (r.avant) { var av = el('div', 'fd-aa'); av.append(el('span', 'av', 'Avant'), el('div', '', r.avant)); li.append(av); }
+    if (r.apres) { var ap = el('div', 'fd-aa'); ap.append(el('span', 'ap', 'Après'), el('div', '', r.apres)); li.append(ap); }
+    if (r.note_agence && r.note_agence !== r.titre) { li.append(el('span', 'fd-tl-tech fd-tl-ag', '🔒 Journal : ' + r.note_agence)); }
+    ul.append(li);
+  });
+  s2.append(ul); box.append(s2);
+
+  // 3. Ce qu'on attend de toi (alimente la pastille ; coches partagées comme « Ce qu'on attend de votre côté »)
+  var s3 = el('section'); s3.append(el('h2', 'fd-h2', 'Ce qu’on attend de toi'));
+  var liste = b.attentes;
+  if (!liste.length) { s3.append(el('p', 'fd-bp-vide', 'Rien pour l’instant : on te prévient ici dès qu’on a besoin de toi.')); box.append(s3); return; }
+  s3.append(el('p', 'fd-sub', 'Touche le rond vert quand c’est fait : la ligne est rayée et MorningWay est prévenu.'));
+  var ol = el('ol', 'fd-list fd-att'), faits = faitsLire();
+  liste.forEach(function (a) {
+    var k = cleBlog(b, a), fait = faits[k];
+    var li = el('li', (fait ? 'fd-fait' : '') + (a.agence ? ' fd-ag' : ''));
+    var bt = el('button', 'fd-chk', fait ? '✓' : ''); bt.type = 'button';
+    bt.setAttribute('aria-label', fait ? 'Marquer comme non fait' : 'Marquer comme fait');
+    bt.onclick = function () {
+      var etat = !faitsLire()[k], f = Object.assign({}, faitsLire());
+      if (etat) f[k] = new Date().toISOString(); else delete f[k];
+      if (SUIVI_URL) {
+        fdCoches = f; window.dispatchEvent(new Event('resize'));
+        suivi('&action=coche&etat=' + (etat ? 1 : 0) + '&titre=' + encodeURIComponent(k)).catch(function () { alert('La coche n’a pas pu être enregistrée. Réessaie dans un instant.'); suivi('').catch(function () {}); });
+      } else { faitsLocauxEcrire(f); window.dispatchEvent(new Event('resize')); }
+    };
+    var tb = el('b', '', a.titre);
+    if (a.a_confirmer) { var cad = el('span', 'fd-cad', '🔒 À confirmer par Gaston'); cad.style.marginLeft = '6px'; tb.append(cad); }
+    li.append(bt, tb, el('span', 'fd-det', a.detail || ''));
+    if (a.note_agence) li.append(el('span', 'fd-det fd-tl-ag', '🔒 Note interne : ' + a.note_agence));
+    if (fait) li.append(el('span', 'fd-fait-quand', 'Fait le ' + quandFr(fait)));
+    ol.append(li);
+  });
+  s3.append(ol); box.append(s3);
 });
 </script>
 </template>
