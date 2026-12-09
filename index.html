@@ -277,6 +277,20 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-dern li { display: flex; gap: 10px; }
 .fd-dern .fd-d { flex: none; min-width: 112px; color: #162A7A; font-weight: 700; font-size: 13px; }
 .fd-dern-vide { color: var(--color-fg-muted); }
+.fd-gsc { border-radius: var(--cds-radius); padding: 14px 16px; }
+.fd-gsc h2 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.fd-gsc h3 { margin: 18px 0 6px; font-size: 16px; }
+.fd-gsc .fd-th { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: #162A7A; }
+.fd-gsc-kpis { display: flex; flex-wrap: wrap; gap: 8px; }
+.fd-gsc-kpi { background: #fff; border-radius: 10px; padding: 8px 12px; min-width: 120px; }
+.fd-gsc-kpi b { display: block; font-size: 20px; }
+.fd-gsc-kpi span { font-size: 12px; color: var(--color-fg-muted); }
+.fd-gsc-scroll { overflow-x: auto; }
+.fd-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; border-radius: 10px; overflow: hidden; }
+.fd-tbl th, .fd-tbl td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #E5E7EB; }
+.fd-tbl th { font-size: 12px; color: var(--color-fg-muted); font-weight: 600; }
+.fd-tbl .n { text-align: right; white-space: nowrap; }
+.fd-tbl .ok { color: #15803d; font-weight: 600; } .fd-tbl .ko { color: #b45309; font-weight: 600; }
 @media (max-width: 640px) { .fd-dern li { flex-direction: column; gap: 0; } }
 /* Avis sous chaque mail */
 .fd-avis { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px dashed #CBD5E1; display: flex; flex-direction: column; gap: 10px; }
@@ -419,6 +433,11 @@ section[id], details[id] { scroll-margin-top: 64px; }
     <h2 class="fd-h2">Blogs</h2>
     <p class="fd-sub">Tes deux sites : leur état, ce qui a été fait, et ce qu'on attend de toi. La pastille indique le nombre d'actions qui t'attendent.</p>
     <div class="fd-grid" data-draw="blogs"></div>
+  </section>
+
+  <section id="search-console" class="fd-gsc fd-ag" data-vue="agence">
+    <h2 class="fd-h2"><span class="fd-cad">🔒 MorningWay seulement</span> Google · Search Console</h2>
+    <div data-draw="gsc"></div>
   </section>
 
   <section id="liens">
@@ -570,6 +589,49 @@ dash.draw('dernieres', function (box) {
     box.append(li);
   });
 });
+// Search Console (vue MorningWay) : relevé fait par Claude dans Chrome, envoyé à la feuille des coches (releve-gsc.py),
+// renvoyé au seul jeton agence. Copie adaptée du bloc de l'espace MorningWay (app.morningway.fr).
+var fdGsc = null;
+var ETATS_GSC = { 'Submitted and indexed': 'Indexée', 'Indexed, not submitted in sitemap': 'Indexée (hors plan de site)', 'Discovered - currently not indexed': 'Découverte, pas encore indexée',
+  'Crawled - currently not indexed': 'Explorée, pas indexée', 'URL is unknown to Google': 'Inconnue de Google', 'Duplicate, Google chose different canonical than user': 'Doublon : Google a choisi une autre adresse',
+  'Alternate page with proper canonical tag': 'Page alternative (canonique ailleurs)', 'Page with redirect': 'Redirection', 'Excluded by ‘noindex’ tag': 'Exclue (noindex)', 'Not found (404)': 'Introuvable (404)', 'Soft 404': 'Vue comme page vide (soft 404)' };
+dash.draw('gsc', function (box) {
+  box.replaceChildren();
+  if (!fdGsc) { box.append(el('p', 'fd-sub', SUIVI_URL ? 'Pas encore de relevé Search Console (ou chargement en cours).' : 'Suivi non branché.')); return; }
+  var nb = function (v) { return v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('fr-FR'); };
+  box.append(el('p', 'fd-sub', 'Relevé du ' + fdGsc.maj + ' (heure de Paris), fait chaque semaine par Claude dans Search Console. 28 derniers jours ; Google publie ses chiffres avec 2 à 3 jours de retard.' + (fdGsc.periode ? ' Période : ' + fdGsc.periode + '.' : '')));
+  function table(titre, entetes, lignes, vide) {
+    box.append(el('p', 'fd-th', titre));
+    if (!lignes.length) { box.append(el('p', 'fd-sub', vide)); return; }
+    var w = el('div', 'fd-gsc-scroll'), t = el('table', 'fd-tbl'), tr = el('tr');
+    entetes.forEach(function (h) { tr.append(el('th', h[1] ? 'n' : null, h[0])); }); t.append(tr);
+    lignes.forEach(function (l) { var x = el('tr'); l.forEach(function (v, j) { x.append(el('td', (entetes[j][1] ? 'n' : '') + (v && v.cl ? ' ' + v.cl : ''), v && v.cl ? v.t : (typeof v === 'number' ? nb(v) : v))); }); t.append(x); });
+    w.append(t); box.append(w);
+  }
+  (fdGsc.sites || []).forEach(function (s) {
+    box.append(el('h3', '', s.site));
+    var tot = s.total || {};
+    if (tot.impressions != null) {
+      var k = el('div', 'fd-gsc-kpis');
+      [['impressions', 'Affichages dans Google'], ['clics', 'Clics depuis Google'], ['position', 'Position moyenne']].forEach(function (m) {
+        var c = el('div', 'fd-gsc-kpi'); c.append(el('b', '', nb(tot[m[0]])), el('span', '', m[1])); k.append(c);
+      });
+      box.append(k);
+    } else box.append(el('p', 'fd-sub', 'Chiffres de recherche pas encore disponibles (propriété toute récente : Google les publie sous quelques jours).'));
+    table('Mots-clés tapés dans Google avant de voir le site · 28 jours', [['Recherche'], ['Clics', 1], ['Affichages', 1], ['Position', 1]],
+      (s.recherches || []).map(function (x) { return [x.recherche, x.clics, x.impressions, x.position]; }), 'Aucune recherche enregistrée pour l’instant (Google masque aussi les recherches trop rares).');
+    table('Pages qui apparaissent dans Google · 28 jours', [['Page'], ['Clics', 1], ['Affichages', 1], ['Position', 1]],
+      (s.pages || []).map(function (x) { return [x.page, x.clics, x.impressions, x.position]; }), 'Aucune page affichée dans Google pour l’instant.');
+    var ix = s.index || [];
+    if (ix.length) {
+      var ok = ix.filter(function (x) { return x.verdict === 'PASS'; }).length;
+      table('Indexation · ' + ok + ' pages sur ' + ix.length + ' sont dans Google (pages du plan de site)', [['Page'], ['État'], ['Dernière visite de Google']],
+        ix.slice().sort(function (a, b) { return (a.verdict === 'PASS') - (b.verdict === 'PASS'); }).map(function (x) {
+          return [x.page, { t: ETATS_GSC[x.etat] || x.etat || '—', cl: x.verdict === 'PASS' ? 'ok' : 'ko' }, x.exploree ? x.exploree.slice(8, 10) + '/' + x.exploree.slice(5, 7) : 'jamais'];
+        }), '');
+    }
+  });
+});
 function quandFr(iso) { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h '); }
 function envoyerAvis(cle, statut, texte, bouton) {
   if (!SUIVI_URL) { alert('Enregistrement indisponible pour le moment.'); return; }
@@ -677,6 +739,7 @@ function suivi(params) {
     fdCoches = {}; Object.keys(j.coches).forEach(function (k) { fdCoches[k] = j.coches[k].le; });
     if (j.avis) fdAvis = j.avis;
     if (j.historique) fdHisto = j.historique;
+    if (j.gsc) fdGsc = j.gsc;
     window.dispatchEvent(new Event('resize'));
   });
 }
