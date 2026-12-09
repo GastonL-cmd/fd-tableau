@@ -277,6 +277,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-dern li { display: flex; gap: 10px; }
 .fd-dern .fd-d { flex: none; min-width: 112px; color: #162A7A; font-weight: 700; font-size: 13px; }
 .fd-dern-vide { color: var(--color-fg-muted); }
+.fd-tl-res { margin: 3px 0 0; font-size: 14.5px; color: var(--color-fg-muted); max-width: 70ch; }
 .fd-gsc { border-radius: var(--cds-radius); padding: 14px 16px; }
 .fd-gsc h2 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .fd-gsc h3 { margin: 18px 0 6px; font-size: 16px; }
@@ -854,7 +855,7 @@ dash.draw('blogPage', function (box) {
 
   // 2. Ce qui a été fait (du plus récent au plus ancien ; vue MorningWay : aussi le prévu, en bleu pointillé)
   var s2 = el('section'); s2.append(el('h2', 'fd-h2', 'Ce que MorningWay a fait'));
-  s2.append(el('p', 'fd-sub', 'Chaque intervention, avec la situation avant et après.'));
+  s2.append(el('p', 'fd-sub', 'Chaque intervention, en une ou deux phrases.'));
   var ul = el('ul', 'fd-tl');
   b.interventions.map(function (r, i) { return [r, i]; }).sort(function (x, y) {
     return (y[0].date || '0000').localeCompare(x[0].date || '0000') || x[1] - y[1];
@@ -865,8 +866,9 @@ dash.draw('blogPage', function (box) {
     if (r.statut !== 'Fait') t.append(el('span', 'fd-tl-st', r.statut));
     if (r.agence) tagAg(r, t);
     li.append(t);
-    if (r.avant) { var av = el('div', 'fd-aa'); av.append(el('span', 'av', 'Avant'), el('div', '', r.avant)); li.append(av); }
-    if (r.apres) { var ap = el('div', 'fd-aa'); ap.append(el('span', 'ap', 'Après'), el('div', '', r.apres)); li.append(ap); }
+    if (r.resume) li.append(el('p', 'fd-tl-res', r.resume));
+    else if (r.avant) { var av = el('div', 'fd-aa'); av.append(el('span', 'av', 'Avant'), el('div', '', r.avant)); li.append(av); }
+    if (!r.resume && r.apres) { var ap = el('div', 'fd-aa'); ap.append(el('span', 'ap', 'Après'), el('div', '', r.apres)); li.append(ap); }
     if (r.note_agence && r.note_agence !== r.titre) { li.append(el('span', 'fd-tl-tech fd-tl-ag', '🔒 Journal : ' + r.note_agence)); }
     ul.append(li);
   });
