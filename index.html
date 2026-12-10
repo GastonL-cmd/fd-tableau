@@ -368,6 +368,31 @@ section[id], details[id] { scroll-margin-top: 64px; }
   .fd-tl-tech { grid-column: auto; }
   .fd-aa { grid-template-columns: 46px 1fr; }
 }
+/* RedRock : pastille dans le sommaire, page dédiée (même mécanique que les pages Blogs) */
+.fd-nav a.fd-nav-rr { display: inline-flex; align-items: center; gap: 6px; }
+.fd-nav-badge { min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; background: #EA580C; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.fd-nav-badge[hidden] { display: none; }
+.fd-rr-mail { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: 12px; }
+.fd-rr-mail > header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.fd-rr-mail > header h3 { margin: 0; font-size: 18px; font-weight: 800; }
+.fd-rr-mail .fd-mail-meta { font-size: 14px; margin: 0; }
+.fd-rr-x { background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 1px 6px; font-weight: 700; white-space: nowrap; }
+.fd-rr-x-ok { background: #DCFCE7; color: #14532D; }
+.fd-rr-q { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.fd-rr-q label { font-weight: 800; font-size: 15px; color: #162A7A; }
+.fd-rr-q p { margin: 0; font-size: 13.5px; color: var(--color-fg-muted); }
+.fd-rr-q-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fd-rr-q input { font: inherit; font-size: 16px; width: 120px; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; min-height: 44px; }
+.fd-rr-q input:focus { outline: none; border-color: #2446C6; box-shadow: 0 0 0 3px rgba(36, 70, 198, .15); }
+.fd-rr-q-b { background: #2446C6; color: #fff; }
+.fd-rr-q-b:hover { background: #162A7A; }
+.fd-rr-var { border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-bg); }
+.fd-rr-var > summary { cursor: pointer; list-style: none; padding: 12px 14px; font-weight: 700; font-size: 14.5px; display: flex; gap: 10px; }
+.fd-rr-var > summary::-webkit-details-marker { display: none; }
+.fd-rr-var > summary::after { content: '＋'; margin-left: auto; color: #2446C6; font-weight: 700; }
+.fd-rr-var[open] > summary::after { content: '－'; }
+.fd-rr-var > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 640px) { .fd-rr-mail { padding: var(--cds-pad-md); } .fd-rr-q input { flex: 1 1 100%; width: auto; } .fd-rr-q-row .fd-avis-b { flex: 1 1 100%; } }
 /* Accueil : une phrase par ligne sur ordinateur */
 .fd-phr { display: block; }
 @media (min-width: 700px) { .fd-phr { white-space: nowrap; } }
@@ -395,6 +420,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
       <li><a href="#planning-com">Planning de décembre</a></li>
       <li><a href="#attentes">De votre côté</a></li>
       <li><a href="#a-valider">À valider</a></li>
+      <li><a href="#redrock" class="fd-nav-rr" data-draw="rrNav">RedRock</a></li>
       <li><a href="#blogs">Blogs</a></li>
       <li><a href="#liens">Liens utiles</a></li>
       <li><a href="#realisations">Ce qu'on a préparé</a></li>
@@ -461,6 +487,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
   </details>
   <span hidden data-draw="phrases"></span>
   <div class="fd-blogpage" hidden data-draw="blogPage"></div>
+  <div class="fd-blogpage" hidden data-draw="rrPage"></div>
 </div>
 <script>
 function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -513,6 +540,7 @@ dash.draw('onglets', function (box) {
   box.replaceChildren();
   d.data.forEach(function (o) {
     var c = el(o.ancre ? 'a' : 'article', 'fd-card'); if (o.ancre) c.href = '#' + o.ancre;
+    if (o.id === 'redrock') { var nr = rrRestant(); o = Object.assign({}, o, { statut: nr ? nr + (nr > 1 ? ' éléments à relire' : ' mail à relire') : 'Tout est validé' }); if (!nr) o.statut = 'Disponible'; }
     var cls = o.statut === 'Disponible' ? ' fd-statut-ok' : o.statut === 'À venir' ? ' fd-statut-venir' : '';
     c.append(el('span', 'fd-statut' + cls, o.statut), el('h3', '', o.titre), el('p', '', o.description));
     if (o.ancre) c.append(el('span', 'fd-card-go', 'Ouvrir →'));
@@ -578,6 +606,7 @@ function statutPlanning(r) {
   var d = dash.data('avalider'); if (d.status !== 'ok') return r.statut;
   var cle = r.jour + '|' + r.heure, ok = false;
   d.data.forEach(function (g) { g.mails.forEach(function (m) { var a = fdAvis[g.groupe + ' · ' + m.titre]; if (m.planning === cle && a && a.avis === 'ok') ok = true; }); });
+  var rr = dash.data('redrock'); if (rr.status === 'ok') rr.data.forEach(function (m) { var a = fdAvis[m.cle]; if (m.planning === cle && a && a.avis === 'ok') ok = true; });
   return ok ? '👍' : r.statut;
 }
 // Vue MorningWay : dernières actions de François (historique de la feuille).
@@ -694,7 +723,10 @@ function rendreMail(m) {
     bloc.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).forEach(function (p) {
       if (/^\*\*.+\*\*$/.test(p)) box.append(el('b', '', p.slice(2, -2)));
       else if (/^\*.+\*$/.test(p)) box.append(el('i', '', p.slice(1, -1)));
-      else if (p) box.append(document.createTextNode(p));
+      else if (p) p.split('[X]').forEach(function (t, k) {
+        if (k) { var v = m.places; box.append(el('span', 'fd-rr-x' + (v ? ' fd-rr-x-ok' : ''), v || '… (question ci-dessous)')); }
+        if (t) box.append(document.createTextNode(t));
+      });
     });
   });
   return box;
@@ -903,6 +935,92 @@ dash.draw('blogPage', function (box) {
     ol.append(li);
   });
   s3.append(ol); box.append(s3);
+});
+// ——— RedRock : onglet séparé du Club Deal (pastille = éléments RRM qui attendent l'accord de François), page dédiée.
+// Données : data/redrock.json. Avis via la même feuille que « À valider » (clé = champ « cle » du mail).
+function rrRestant() { var d = dash.data('redrock'); if (d.status !== 'ok') return 0; return d.data.filter(function (m) { var a = fdAvis[m.cle]; return !(a && a.avis === 'ok'); }).length; }
+function rrPlaces(m) { var a = m.question && fdAvis[m.question.cle]; return a && a.texte ? a.texte : ''; }
+function ouvrirRR() { ouvrirBlog('redrock', true); }
+// Le code de la page peut être exécuté deux fois : on remplace l'écouteur pour qu'il vise toujours la dernière copie.
+if (window.fdRRclic) document.removeEventListener('click', window.fdRRclic);
+window.fdRRclic = function (ev) {
+  var a = ev.target.closest && ev.target.closest('a[href="#redrock"]');
+  if (!a) return; ev.preventDefault(); ouvrirRR();
+};
+document.addEventListener('click', window.fdRRclic);
+window.fdRROuvrir = ouvrirRR;
+if (window.fdHashDepart === '#redrock') setTimeout(function () { if (window.fdHashDepart !== '#redrock') return; window.fdHashDepart = ''; window.fdRROuvrir(); }, 0);
+dash.draw('rrNav', function (a) {
+  var n = rrRestant(), txt = n ? n + (n > 1 ? ' éléments RedRock attendent votre validation' : ' élément RedRock attend votre validation') : 'Rien n’attend votre validation côté RedRock';
+  a.replaceChildren(document.createTextNode('RedRock'));
+  a.title = txt; a.setAttribute('aria-label', 'RedRock : ' + txt);
+  if (n) { var b = el('span', 'fd-nav-badge', String(n)); b.setAttribute('aria-hidden', 'true'); a.append(b); }
+});
+function rrQuestion(m) {
+  var q = m.question, cle = q.cle, a = fdAvis[cle], br = fdBrouillons[cle];
+  var w = el('div', 'fd-rr-q');
+  var lab = el('label', '', q.texte); lab.htmlFor = 'fd-rr-places';
+  w.append(lab);
+  if (a && a.texte && !br) {
+    var r = el('div', 'fd-avis-etat fd-avis-ok');
+    r.append(el('b', '', 'Votre réponse : ' + a.texte + ' places'), el('span', '', ' le ' + quandFr(a.le) + (a.par === 'MorningWay' ? ' (par MorningWay)' : '')));
+    var chg = el('button', 'fd-lien-btn', 'Changer'); chg.type = 'button';
+    chg.onclick = function () { fdBrouillons[cle] = { texte: a.texte }; window.dispatchEvent(new Event('resize')); };
+    r.append(chg); w.append(r); return w;
+  }
+  w.append(el('p', '', q.aide));
+  var row = el('div', 'fd-rr-q-row');
+  var inp = el('input'); inp.id = 'fd-rr-places'; inp.type = 'number'; inp.min = '0'; inp.max = '9999'; inp.inputMode = 'numeric'; inp.placeholder = 'Ex. 12';
+  inp.value = (br && br.texte) || '';
+  inp.oninput = function () { fdBrouillons[cle] = { texte: inp.value }; };
+  var env = el('button', 'fd-avis-b fd-rr-q-b', 'Envoyer ma réponse'); env.type = 'button';
+  env.onclick = function () { var v = String(inp.value || '').trim(); if (!/^\d{1,4}$/.test(v)) { inp.focus(); return; } envoyerAvis(cle, 'modif', v, env); };
+  row.append(inp, env);
+  if (a) { var ann = el('button', 'fd-lien-btn', 'Annuler'); ann.type = 'button'; ann.onclick = function () { delete fdBrouillons[cle]; window.dispatchEvent(new Event('resize')); }; row.append(ann); }
+  w.append(row);
+  return w;
+}
+function rrMeta(objets, preheader) {
+  var meta = el('div', 'fd-mail-meta');
+  objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', (objets.length > 1 ? 'Objet ' + 'AB'[k] : 'Objet') + ' : '), el('b', '', o)); meta.append(p); });
+  var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(preheader)); meta.append(pre);
+  return meta;
+}
+dash.draw('rrPage', function (box) {
+  var d = dash.data('redrock');
+  var on = fdBlog === 'redrock' && d.status === 'ok';
+  box.hidden = !on; if (!on) { box.replaceChildren(); return; }
+  var act = document.activeElement;
+  if (act && /^(TEXTAREA|INPUT)$/.test(act.tagName) && box.contains(act)) return;
+  var ouverts = Array.prototype.map.call(box.querySelectorAll('details[open]'), function (x) { return x.dataset.k; });
+  box.replaceChildren();
+  var retour = el('button', 'fd-retour', '← Retour à l’accueil'); retour.type = 'button';
+  retour.onclick = function () { history.back(); };
+  var head = el('header', 'fd-bp-head'), n = rrRestant();
+  head.append(el('p', 'fd-kicker', 'RedRock · Red Rock Mining'), el('h1', 'fd-title', 'RedRock'));
+  head.append(el('p', '', 'Ce que MorningWay prépare pour Red Rock Mining et qui attend votre accord. Relisez, répondez en bas de chaque élément : rien ne part sans votre GO.'));
+  head.append(el('p', 'fd-blog-resume' + (n ? '' : ' ok'), n ? n + (n > 1 ? ' éléments attendent votre validation' : ' élément attend votre validation') : 'Tout est validé, merci !'));
+  box.append(retour, head);
+  d.data.forEach(function (m, i) {
+    var s = el('section', 'fd-rr-mail'), av = fdAvis[m.cle];
+    var h = el('header'); h.append(el('h3', '', 'Mail · ' + m.titre), el('span', 'fd-mail-q', 'Envoi prévu le ' + m.quand));
+    if (av) h.append(el('span', 'fd-avis-pill ' + (av.avis === 'ok' ? 'fd-avis-ok' : 'fd-avis-modif'), av.avis === 'ok' ? '✅ Validé' : '✏️ À modifier'));
+    s.append(h);
+    var mm = Object.assign({}, m, { places: rrPlaces(m) });
+    s.append(rrMeta(m.objets, m.preheader), rendreMail(mm));
+    if (m.variante) {
+      var v = el('details', 'fd-rr-var'); v.dataset.k = 'v' + i;
+      v.append(el('summary', '', m.variante.titre));
+      var vin = el('div');
+      vin.append(rrMeta(m.variante.objets, m.variante.preheader), rendreMail(Object.assign({}, m.variante, { places: mm.places })));
+      v.append(vin); s.append(v);
+    }
+    if (m.note_agence) { var na = el('p', 'fd-note-ag fd-ag'); na.dataset.vue = 'agence'; na.append(el('span', 'fd-cad', '🔒 MorningWay seulement'), ' ' + m.note_agence); if (commeClient()) na.hidden = true; s.append(na); }
+    if (m.question) s.append(rrQuestion(m));
+    s.append(blocAvis(m.cle));
+    box.append(s);
+  });
+  ouverts.forEach(function (k) { var x = box.querySelector('[data-k="' + k + '"]'); if (x) x.open = true; });
 });
 </script>
 </template>
@@ -1129,6 +1247,7 @@ dash.draw('blogPage', function (box) {
   }
   document.getElementById('mw-sortir').addEventListener('click', sortir);
   if (!window.crypto || !crypto.subtle) { gate('Connexion sécurisée requise', 'Ouvre l’adresse en https://fd.morningway.fr'); return; }
+  window.fdHashDepart = location.hash; // lien direct vers une page (ex. #redrock), relu par la page une fois ouverte
   if (location.hash) history.replaceState(null, '', location.pathname);
   var memo = null;
   try { memo = localStorage.getItem(MEMO) || sessionStorage.getItem(MEMO); } catch (e) {}
