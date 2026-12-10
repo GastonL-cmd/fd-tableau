@@ -277,6 +277,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-dern li { display: flex; gap: 10px; }
 .fd-dern .fd-d { flex: none; min-width: 112px; color: #162A7A; font-weight: 700; font-size: 13px; }
 .fd-dern-vide { color: var(--color-fg-muted); }
+.fd-bp-accroche { font-size: 18px; font-weight: 600; color: #162A7A; margin: 6px 0 10px; max-width: 60ch; }
 .fd-tl-res { margin: 3px 0 0; font-size: 14.5px; color: var(--color-fg-muted); max-width: 70ch; }
 .fd-gsc { border-radius: var(--cds-radius); padding: 14px 16px; }
 .fd-gsc h2 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
@@ -840,6 +841,7 @@ dash.draw('blogPage', function (box) {
   head.append(el('p', 'fd-kicker', 'Blogs · ' + b.titre), el('h1', 'fd-title', b.titre));
   var lien = el('a', '', b.url.replace(/^https:\/\//, '')); lien.href = b.url; lien.target = '_blank'; lien.rel = 'noopener';
   var pl = el('p'); pl.append('Ton site : ', lien); head.append(pl);
+  if (b.accroche) head.append(el('p', 'fd-bp-accroche', b.accroche));
   if (b.etat) head.append(el('p', '', 'État relevé par MorningWay le ' + dateFr(b.etat.date) + '.'));
   box.append(retour, head);
 
