@@ -253,6 +253,11 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-cl-j h4 em { font-style: normal; font-size: 11px; font-weight: 700; color: #2446C6; margin-left: 6px; text-transform: uppercase; }
 .fd-cl-e { border-left: 3px solid #999; padding: 2px 0 2px 8px; margin: 0 0 6px; font-size: 14px; line-height: 1.4; }
 .fd-cl-e:last-child { margin-bottom: 0; }
+.fd-e-lien { cursor: pointer; border-radius: 3px; }
+.fd-e-lien:hover, .fd-e-lien:focus-visible { background: #EEF2FF; outline: none; }
+.fd-e-go { color: #2446C6; font-weight: 700; white-space: nowrap; }
+.fd-flash { box-shadow: 0 0 0 3px #2446C6; transition: box-shadow .3s; }
+.fd-rr-mail, .fd-mail { scroll-margin-top: 70px; }
 .fd-cl-e.m { border-color: #2446C6; } .fd-cl-e.w { border-color: #16a34a; } .fd-cl-e.ig { border-color: #db2777; } .fd-cl-e.wc { border-color: #7c3aed; }
 .fd-cl-passes { background: #f6f7fa; border: 1px solid #d6dbe6; border-radius: 10px; }
 .fd-cl-passes > summary { cursor: pointer; list-style: none; padding: 12px; font-weight: 700; font-size: 14px; color: var(--color-fg-muted); display: flex; }
@@ -565,6 +570,7 @@ dash.draw('planning', function (box) {
     d.data.filter(function (r) { return r.jour === iso; }).forEach(function (r) {
       var e = el('div', 'e ' + (CL[r.canal] || 'm'));
       e.append(el('b', 't', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (statutPlanning(r) ? statutPlanning(r) + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      lierAuMail(e, r);
       c.append(e);
     });
     box.append(c);
@@ -588,6 +594,7 @@ dash.draw('planningListe', function (box) {
     jours[iso].forEach(function (r) {
       var e = el('div', 'fd-cl-e ' + (CL[r.canal] || 'm'));
       e.append(el('b', '', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (statutPlanning(r) ? statutPlanning(r) + ' ' : '') + r.titre + (r.avalider ? ' ❓' : '')));
+      lierAuMail(e, r);
       c.append(e);
     });
     if (iso < auj) { pin.append(c); nPasses++; } else box.append(c);
@@ -600,6 +607,34 @@ dash.draw('planningListe', function (box) {
 });
 // Avis sur les mails (Je valide / Besoin de modifications), partagés via la feuille Google.
 var fdAvis = {}, fdBrouillons = {}, fdHisto = null;
+// Planning → mail : un envoi relié à un mail (champ « planning ») s'ouvre d'un clic sur ce mail, avec ses boutons d'avis.
+function mailDuPlanning(r) {
+  var cle = r.jour + '|' + r.heure, cible = null;
+  var rr = dash.data('redrock'); if (rr.status === 'ok') rr.data.forEach(function (m, i) { if (!cible && m.planning === cle) cible = { rr: i }; });
+  var d = dash.data('avalider'); if (!cible && d.status === 'ok') d.data.forEach(function (g, gi) { g.mails.forEach(function (m, mi) { if (!cible && m.planning === cle) cible = { g: gi, m: mi }; }); });
+  return cible;
+}
+function surligner(x) { if (!x) return; x.scrollIntoView({ block: 'start' }); x.classList.add('fd-flash'); setTimeout(function () { x.classList.remove('fd-flash'); }, 2200); }
+function allerAuMail(c) {
+  if (c.rr != null) { ouvrirRR(); setTimeout(function () { surligner(document.getElementById('rr-' + c.rr)); }, 700); return; }
+  var g = document.querySelector('#a-valider [data-k="g' + c.g + '"]'), m = document.querySelector('#a-valider [data-k="g' + c.g + 'm' + c.m + '"]');
+  if (g) g.open = true; if (m) m.open = true;
+  surligner(m || g);
+}
+function lierAuMail(e, r) {
+  var c = mailDuPlanning(r); if (!c) return;
+  e.classList.add('fd-e-lien'); e.tabIndex = 0; e.setAttribute('role', 'link'); e.title = 'Ouvrir ce mail pour le relire et le valider';
+  e.append(el('span', 'fd-e-go', ' Relire ›'));
+  e.onclick = function () { allerAuMail(c); };
+  e.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); allerAuMail(c); } };
+}
+// Bloc « Envoi » commun à tous les mails : date et compte GHL d'où il part.
+function blocEnvoi(m) {
+  var b = el('div');
+  if (m.quand) { var q = el('div'); q.append(el('span', '', 'Date d’envoi : '), el('b', '', m.quand)); b.append(q); }
+  if (m.ghl) { var g = el('div'); g.append(el('span', '', 'Part depuis : '), el('b', '', m.ghl)); b.append(g); }
+  return b;
+}
 // Planning : un mail validé par François passe à 👍 (sauf s'il est déjà envoyé ✅).
 function statutPlanning(r) {
   if (r.statut === '✅') return r.statut;
@@ -743,13 +778,14 @@ dash.draw('avalider', function (box) {
     det.append(sum);
     var body = el('div', 'fd-av-body');
     g.mails.forEach(function (m, mi) {
-      var md = el('details', 'fd-mail'); md.dataset.k = 'g' + gi + 'm' + mi;
+      var md = el('details', 'fd-mail'); md.dataset.k = 'g' + gi + 'm' + mi; md.id = 'av-' + gi + '-' + mi;
       var cle = g.groupe + ' · ' + m.titre, av = fdAvis[cle];
       var ms = el('summary'); ms.append(el('b', '', m.titre), el('span', 'fd-mail-q', m.quand));
       if (av) ms.append(el('span', 'fd-avis-pill ' + (av.avis === 'ok' ? 'fd-avis-ok' : 'fd-avis-modif'), av.avis === 'ok' ? '✅ Validé' : '✏️ À modifier'));
       md.append(ms);
       var inn = el('div', 'fd-mail-in');
       var meta = el('div', 'fd-mail-meta');
+      meta.append(blocEnvoi(m));
       m.objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', 'Objet ' + 'AB'[k] + ' : '), el('b', '', o)); meta.append(p); });
       var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(m.preheader)); meta.append(pre);
       inn.append(meta, rendreMail(m));
@@ -980,8 +1016,9 @@ function rrQuestion(m) {
   w.append(row);
   return w;
 }
-function rrMeta(objets, preheader) {
+function rrMeta(objets, preheader, m) {
   var meta = el('div', 'fd-mail-meta');
+  if (m) meta.append(blocEnvoi(m));
   objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', (objets.length > 1 ? 'Objet ' + 'AB'[k] : 'Objet') + ' : '), el('b', '', o)); meta.append(p); });
   var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(preheader)); meta.append(pre);
   return meta;
@@ -1002,12 +1039,12 @@ dash.draw('rrPage', function (box) {
   head.append(el('p', 'fd-blog-resume' + (n ? '' : ' ok'), n ? n + (n > 1 ? ' éléments attendent votre validation' : ' élément attend votre validation') : 'Tout est validé, merci !'));
   box.append(retour, head);
   d.data.forEach(function (m, i) {
-    var s = el('section', 'fd-rr-mail'), av = fdAvis[m.cle];
-    var h = el('header'); h.append(el('h3', '', 'Mail · ' + m.titre), el('span', 'fd-mail-q', 'Envoi prévu le ' + m.quand));
+    var s = el('section', 'fd-rr-mail'), av = fdAvis[m.cle]; s.id = 'rr-' + i;
+    var h = el('header'); h.append(el('h3', '', 'Mail · ' + m.titre));
     if (av) h.append(el('span', 'fd-avis-pill ' + (av.avis === 'ok' ? 'fd-avis-ok' : 'fd-avis-modif'), av.avis === 'ok' ? '✅ Validé' : '✏️ À modifier'));
     s.append(h);
     var mm = Object.assign({}, m, { places: rrPlaces(m) });
-    s.append(rrMeta(m.objets, m.preheader), rendreMail(mm));
+    s.append(rrMeta(m.objets, m.preheader, m), rendreMail(mm));
     if (m.variante) {
       var v = el('details', 'fd-rr-var'); v.dataset.k = 'v' + i;
       v.append(el('summary', '', m.variante.titre));
