@@ -796,6 +796,17 @@ dash.draw('avalider', function (box) {
     det.append(body); box.append(det);
   });
   ouverts.forEach(function (k) { var x = box.querySelector('[data-k="' + k + '"]'); if (x) x.open = true; });
+  if (!ouverts.length && location.hash === '#a-valider') ouvrirAValider(false);
+});
+// Carte « À valider », lien du sommaire ou adresse #a-valider : on déplie les mails au lieu d'arriver sur un volet fermé.
+function ouvrirAValider(defiler) {
+  document.querySelectorAll('#a-valider details.fd-av').forEach(function (g) { g.open = true; });
+  if (defiler) { var s = document.getElementById('a-valider'); if (s) s.scrollIntoView({ block: 'start' }); }
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href="#a-valider"]'); if (!a) return;
+  e.preventDefault(); if (location.hash !== '#a-valider') history.pushState(null, '', '#a-valider');
+  ouvrirAValider(true);
 });
 // Attentes : la coche raye la ligne. Avec la feuille Google (SUIVI_URL), la coche est partagée :
 // François coche, Gaston voit la ligne rayée chez lui et reçoit un mail. Sans feuille, la coche reste sur l'appareil.
