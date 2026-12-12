@@ -80,8 +80,12 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .mw-foot a { display: inline-block; padding: 8px 0; }
 .mw-badge .mw-m { display: none; }
 /* Barre du haut : badge à gauche, Se déconnecter à droite. */
-.mw-top { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; }
-.mw-top .mw-badge { margin: 0; }
+.mw-top { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
+.mw-top .mw-badge { margin: 0 0 0 auto; }
+.mw-top .mw-out { margin-left: 0; }
+.mw-ico { display: inline-flex; width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; }
+.mw-ico svg { width: 15px; height: 15px; }
+.mw-src.mw-src-ico::before { content: ''; }
 .mw-out { margin-left: auto; flex: none; font: inherit; font-size: 13px; font-weight: 700; color: #2446C6; background: #fff; border: 1px solid #C7D2FE; border-radius: 999px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
 .mw-out:hover { background: #EEF2FF; }
 @media (max-width: 600px) {
@@ -434,8 +438,25 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-wb-bar em { font-style: normal; text-align: right; font-weight: 700; }
 .fd-wb-2 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .fd-wb-2 h3 { font-size: 16px; margin: 0 0 8px; }
+.fd-wb-h3 { font-size: 16px; margin: 22px 0 10px; }
 .fd-wb-2 > div { display: flex; flex-direction: column; }
 .fd-wb-2 > div > .fd-wb-bars { flex: 1; justify-content: flex-start; }
+.fd-wb-carte { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: var(--cds-gap-lg); align-items: center; background: #fff; border: 1px solid var(--color-border-line, #E5E7EB); border-radius: 14px; padding: 18px; }
+.fd-wb-globe svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.fd-wb-glab { font: 600 10.5px 'Plus Jakarta Sans', sans-serif; fill: #0F172A; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.fd-wb-ticker { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin: 10px 0 0; }
+.fd-wb-ticker .dot { width: 8px; height: 8px; border-radius: 50%; background: #16A34A; animation: fdPulse 1.6s infinite; flex: none; }
+@keyframes fdPulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.5); } 70% { box-shadow: 0 0 0 8px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
+.fd-wb-res { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.fd-wb-resc { background: #fff; border: 1px solid var(--color-border-line, #E5E7EB); border-radius: 14px; padding: 18px; }
+.fd-wb-resc h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 10px; }
+.fd-wb-resc h3 svg { width: 20px; height: 20px; }
+.fd-wb-resc .big { font: 800 34px/1 'Plus Jakarta Sans', sans-serif; color: #0F172A; }
+.fd-wb-resc .gain { display: inline-block; margin-left: 8px; font-weight: 700; font-size: 14px; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 3px 9px; vertical-align: 6px; }
+.fd-wb-resc p { margin: 8px 0 0; font-size: 13px; color: #475569; }
+.fd-wb-plat { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 12px; }
+@media (max-width: 700px) { .fd-wb-carte { grid-template-columns: 1fr; } }
+
 .fd-wb-mails { display: flex; flex-direction: column; gap: 10px; }
 .fd-wb-mail { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 .fd-wb-mail b { flex: 1 1 220px; }
@@ -1141,6 +1162,68 @@ function wbBars(obj) {
   l.forEach(function (x) { var r = el('div', 'fd-wb-bar'), i = el('i'); i.style.width = (100 * x[1] / max) + '%'; var w = el('div'); w.append(i); r.append(el('span', '', x[0]), w, el('b', '', nbFr(x[1])), el('em', '', pct(100 * x[1] / tot))); box.append(r); });
   return box;
 }
+var WB_GEO = { 'France': [2.21, 46.23], 'Belgique': [4.47, 50.5], 'Suisse': [8.23, 46.82], 'Luxembourg': [6.13, 49.82], 'Maroc': [-7.09, 31.79], 'Côte d’Ivoire': [-5.55, 7.54], 'Qatar': [51.18, 25.35], 'Émirats': [53.85, 23.42], 'Italie': [12.57, 41.87], 'Espagne': [-3.75, 40.46], 'Royaume-Uni': [-1.17, 52.36], 'Allemagne': [10.45, 51.17], 'Canada / États-Unis': [-79.4, 43.7] };
+var WB_ICO = {
+  ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="wbig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#wbig)"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#fff"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0866FF"/><path fill="#fff" d="M13.2 21.9v-7h2.3l.4-2.8h-2.7v-1.8c0-.8.3-1.4 1.4-1.4h1.4V6.4c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.2H8.1v2.8h2.3v7z"/></svg>'
+};
+function wbGlobe(pays, rows) {
+  var carte = el('div', 'fd-wb-carte'), gbox = el('div', 'fd-wb-globe'), leg = el('div');
+  carte.append(gbox, leg);
+  var mo = dash.data('monde'), monde = mo.status === 'ok' && mo.data && mo.data.land ? mo.data : null;
+  if (window.fdGlobeTimer) { window.fdGlobeTimer.stop(); window.fdGlobeTimer = null; }
+  var pts = Object.keys(pays).filter(function (k) { return WB_GEO[k] && pays[k] > 0; }).map(function (k) { return { pays: k, n: pays[k], c: WB_GEO[k] }; });
+  var horsCarte = Object.keys(pays).filter(function (k) { return !WB_GEO[k] && pays[k] > 0; }).map(function (k) { return k + ' : ' + nbFr(pays[k]); });
+  if (typeof d3 !== 'undefined' && monde) {
+    var size = 320, marque = '#2446C6', accent = '#F59E0B';
+    var svg = d3.select(gbox).append('svg').attr('viewBox', '0 0 ' + size + ' ' + size).attr('width', size).attr('height', size).attr('role', 'img').attr('aria-label', 'Globe : pays des inscrits');
+    var proj = d3.geoOrthographic().scale(size / 2 - 6).translate([size / 2, size / 2]).clipAngle(90).rotate([-4, -38]), path = d3.geoPath(proj);
+    var sph = svg.append('path').datum({ type: 'Sphere' }).style('fill', '#EEF2FF').style('stroke', '#C7D2FE');
+    var grat = svg.append('path').datum(d3.geoGraticule10()).style('fill', 'none').style('stroke', '#DDE4FB').style('stroke-width', 0.5);
+    var land = svg.append('path').style('fill', '#fff').style('stroke', '#A5B4FC').style('stroke-width', 0.6);
+    var bord = svg.append('path').style('fill', 'none').style('stroke', '#C7D2FE').style('stroke-width', 0.5);
+    var gP = svg.append('g'), gL = svg.append('g'), gD = svg.append('g');
+    var max = d3.max(pts, function (p) { return p.n; }) || 1, drops = [];
+    // Nouveaux inscrits depuis le dernier passage : une bille tombe sur leur pays
+    var nLive = rows.length;
+    if (window.fdGlobeN != null && nLive > window.fdGlobeN) rows.slice(window.fdGlobeN).slice(-8).forEach(function (r, i) { if (WB_GEO[r.pays]) drops.push({ c: WB_GEO[r.pays], t0: d3.now() + i * 700 }); });
+    window.fdGlobeN = nLive;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var render = function (t) {
+      if (!still) proj.rotate([-4 - 40 * Math.sin(t / 4200), -38]);
+      sph.attr('d', path); grat.attr('d', path); land.attr('d', path(monde.land)); bord.attr('d', path(monde.borders));
+      var center = proj.invert([size / 2, size / 2]), vis = function (c) { return d3.geoDistance(c, center) < Math.PI / 2 - 0.05; };
+      gP.selectAll('circle').data(pts, function (p) { return p.pays; }).join('circle')
+        .style('display', function (p) { return vis(p.c) ? null : 'none'; })
+        .attr('cx', function (p) { return proj(p.c)[0]; }).attr('cy', function (p) { return proj(p.c)[1]; })
+        .attr('r', function (p) { return 3 + 10 * Math.sqrt(p.n / max); }).style('fill', marque).style('opacity', 0.85).style('stroke', '#fff').style('stroke-width', 1);
+      var labs = gL.selectAll('text').data(pts, function (p) { return p.pays; }).join('text').attr('class', 'fd-wb-glab')
+        .style('display', function (p) { return vis(p.c) ? null : 'none'; })
+        .attr('x', function (p) { return proj(p.c)[0] + 6 + 10 * Math.sqrt(p.n / max); }).attr('y', function (p) { return proj(p.c)[1] + 4; })
+        .attr('text-anchor', null).text(function (p) { return p.pays + ' · ' + nbFr(p.n); });
+      labs.each(function (p) { if (this.style.display === 'none') return; var x = proj(p.c)[0]; if (x + 14 + this.getComputedTextLength() > size - 2) { this.setAttribute('text-anchor', 'end'); this.setAttribute('x', x - 6 - 10 * Math.sqrt(p.n / max)); } });
+      var nodes = gL.selectAll('text').nodes().filter(function (n) { return n.style.display !== 'none'; }).sort(function (a, b) { return +a.getAttribute('y') - +b.getAttribute('y'); });
+      for (var i = 1; i < nodes.length; i++) { var ya = +nodes[i - 1].getAttribute('y'), yb = +nodes[i].getAttribute('y'); if (yb - ya < 13 && Math.abs(+nodes[i].getAttribute('x') - +nodes[i - 1].getAttribute('x')) < 90) nodes[i].setAttribute('y', ya + 13); }
+      var now = d3.now(); drops = drops.filter(function (dp) { return now - dp.t0 < 3200; });
+      gD.selectAll('circle').data(drops.filter(function (dp) { return now >= dp.t0 && vis(dp.c); })).join('circle')
+        .attr('cx', function (dp) { return proj(dp.c)[0]; }).attr('cy', function (dp) { var k = Math.min(1, (now - dp.t0) / 900); return proj(dp.c)[1] - 70 * (1 - d3.easeBounceOut(k)); })
+        .attr('r', 5).style('fill', accent).style('stroke', '#fff').style('stroke-width', 1.5)
+        .style('opacity', function (dp) { var a = now - dp.t0; return a > 2400 ? Math.max(0, 1 - (a - 2400) / 800) : 1; });
+    };
+    render(0);
+    if (!still) window.fdGlobeTimer = d3.timer(render);
+  } else gbox.append(el('p', 'fd-sub', 'Carte en cours de chargement.'));
+  leg.append(el('h3', '', 'Où sont vos inscrits'));
+  leg.append(el('p', 'fd-sub', 'Chaque point est un pays, d’après l’indicatif du téléphone laissé à l’inscription. La carte tourne doucement ; une bille orange tombe à chaque nouvel inscrit.'));
+  if (horsCarte.length) leg.append(el('p', 'fd-sub', 'Hors carte : ' + horsCarte.join(' · ') + '.'));
+  var last = rows.filter(function (r) { return !r.test; }).slice(-1)[0];
+  if (last) {
+    var tk = el('p', 'fd-wb-ticker'), hh = new Date(last.le).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+    tk.append(el('span', 'dot'), 'En direct · dernier inscrit : ' + (last.pays === 'Sans téléphone' ? 'pays inconnu' : last.pays) + ', ' + (jourParis(last.le) === jourParis(Date.now()) ? 'aujourd’hui' : dateFr(jourParis(last.le))) + ' à ' + hh);
+    leg.append(tk);
+  }
+  return carte;
+}
 function wbKpi(val, txt, ag) { var k = el('div', 'fd-wb-kpi' + (ag ? ' fd-ag' : '')); k.append(el('b', '', val), el('span', '', txt)); if (ag) k.dataset.vue = 'agence'; return k; }
 function wbSection(titre, sous, ag) { var s = el('section', ag ? 'fd-ag' : ''); var h = el('h2', 'fd-h2'); if (ag) { h.append(el('span', 'fd-cad', '🔒 MorningWay seulement'), ' '); s.dataset.vue = 'agence'; } h.append(titre); s.append(h); if (sous) s.append(el('p', 'fd-sub', sous)); return s; }
 dash.draw('webiPage', function (box) {
@@ -1190,6 +1273,23 @@ dash.draw('webiPage', function (box) {
     a2.append(el('h3', '', 'Par canal'), wbBars(can)); b2.append(el('h3', '', 'Par pays'), wbBars(pays));
     c2.append(a2, b2); s2.append(c2); box.append(s2);
 
+    // 3 bis. La carte (même source que « Par pays »)
+    var sg = wbSection('Vos inscrits sur la carte', null);
+    sg.append(wbGlobe(pays, wb.inscrits)); box.append(sg);
+
+    // 3 ter. Réseaux de François (Meta, chaque heure)
+    var rs = auto && auto.reseaux;
+    if (rs && (rs.instagram || rs.facebook)) {
+      var sr = wbSection('Vos réseaux grandissent aussi', 'Abonnés aujourd’hui, d’après Meta. La campagne fait aussi connaître votre compte.'), gr = el('div', 'fd-wb-res');
+      var carteRes = function (ico, titre, n, gain, note) { var c = el('div', 'fd-wb-resc'), h = el('h3'); h.innerHTML = ico; h.append(titre); var b = el('div'); b.append(el('span', 'big', nbFr(n))); if (gain) b.append(el('span', 'gain', '+' + nbFr(gain) + ' depuis le 1er déc.')); c.append(h, b); if (note) c.append(el('p', '', note)); return c; };
+      if (rs.instagram) gr.append(carteRes(WB_ICO.ig, 'Instagram ' + rs.instagram.nom, rs.instagram.abonnes, rs.instagram.gagnes, 'abonnés'));
+      if (rs.facebook) {
+        var h0 = rs.historique || {}, k0 = Object.keys(h0).sort()[0], g0 = k0 && h0[k0].fb != null && k0 !== jourParis(Date.now()) ? rs.facebook.abonnes - h0[k0].fb : 0;
+        gr.append(carteRes(WB_ICO.fb, 'Page Facebook « ' + rs.facebook.nom + ' »', rs.facebook.abonnes, g0 > 0 ? g0 : 0, 'abonnés à la page qui porte vos publicités'));
+      }
+      sr.append(gr); box.append(sr);
+    }
+
     // 4. Après l'inscription (Google Analytics : mêmes visiteurs pour les inscriptions et les clics)
     if (ga && ins) {
       var s3 = wbSection('Après l’inscription', 'Sur la page de confirmation, d’après Google Analytics.'), g3 = el('div', 'fd-wb-kpis');
@@ -1203,6 +1303,22 @@ dash.draw('webiPage', function (box) {
       if (m) g4.append(wbKpi(m.depense.toLocaleString('fr-FR') + ' €', 'dépensés', true), wbKpi(nbFr(nPub), 'inscrits venus des pubs (CRM)', true), wbKpi(nPub ? (m.depense / nPub).toFixed(2).replace('.', ',') + ' €' : '—', 'par inscrit venu des pubs (CRM)', true), wbKpi(nbFr(m.leads_pixel), 'inscrits comptés par Meta', true));
       else s4.append(el('p', 'fd-sub', 'Meta pas encore branché (jeton et compte pub à poser dans le script).'));
       s4.append(g4);
+      if (m && m.jours && Object.keys(m.jours).length) {
+        var dj = {}, lj = {}; Object.keys(m.jours).sort().forEach(function (k) { var dt = new Date(k + 'T12:00:00Z'), lab = JOURS[dt.getUTCDay()].slice(0, 3) + '. ' + dateFr(k); dj[lab] = Math.round(m.jours[k].depense * 100) / 100; lj[lab] = m.jours[k].leads; });
+        var pj = el('div', 'fd-wb-2'), pa = el('div'), pb = el('div');
+        var jb = function (obj, unit) { var bx = el('div', 'fd-wb-bars n4'), mx = Math.max.apply(null, Object.keys(obj).map(function (k) { return obj[k]; }).concat([1])); Object.keys(obj).forEach(function (k) { var r = el('div', 'fd-wb-bar'), i = el('i'); i.style.width = (100 * obj[k] / mx) + '%'; var w0 = el('div'); w0.append(i); r.append(el('span', '', k), w0, el('b', '', unit === '€' ? obj[k].toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : nbFr(obj[k])), el('em', '', '')); bx.append(r); }); return bx; };
+        pa.append(el('h3', '', 'Dépense par jour'), jb(dj, '€')); pb.append(el('h3', '', 'Inscrits comptés par Meta, par jour'), jb(lj));
+        pj.append(pa, pb); s4.append(el('h3', 'fd-wb-h3', 'Jour par jour'), pj);
+      }
+      if (m && m.plateformes) {
+        var NOMS = { facebook: 'Facebook', instagram: 'Instagram', audience_network: 'Audience Network', messenger: 'Messenger', threads: 'Threads' };
+        var gp = el('div', 'fd-wb-plat');
+        Object.keys(m.plateformes).filter(function (k) { return NOMS[k] && m.plateformes[k].depense >= 1; }).sort(function (a, b) { return m.plateformes[b].depense - m.plateformes[a].depense; }).forEach(function (k) {
+          var p = m.plateformes[k], cpl = p.leads ? (p.depense / p.leads).toFixed(2).replace('.', ',') + ' €' : '—';
+          gp.append(wbKpi(cpl, NOMS[k] + ' : ' + p.depense.toFixed(0) + ' € pour ' + nbFr(p.leads) + ' inscrit' + (p.leads > 1 ? 's' : '') + ' (Meta)', true));
+        });
+        s4.append(el('h3', 'fd-wb-h3', 'Coût par inscrit selon la plateforme'), gp);
+      }
       if (auto.erreurs && auto.erreurs.length) s4.append(el('p', 'fd-sub', '⚠️ ' + auto.erreurs.join(' · ')));
       box.append(s4);
     }
@@ -1382,6 +1498,11 @@ dash.draw('webiPage', function (box) {
     var h = +m[3], hp = (h + 1) % 24;
     return m[1] + '/' + m[2] + ' à ' + h + ' h ' + m[4] + ' (Maroc) · ' + hp + ' h ' + m[4] + ' (Paris)';
   }
+  var MW_ICO = {
+    meta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0866FF" d="M6.9 6C4.2 6 2 9.2 2 12.6 2 15.3 3.4 17 5.5 17c1.7 0 3-1.1 4.7-3.9l1.2-2 .6-1 .6 1 1.2 2c1.6 2.8 3 3.9 4.8 3.9 2.3 0 3.9-2 3.9-4.6C22 9.1 19.9 6 17.1 6c-1.6 0-2.9 1-4.4 3.2l-.7 1.1-.7-1.1C9.8 7 8.5 6 6.9 6zm.1 2.2c.9 0 1.7.7 3 2.6l.6.9-1 1.7c-1.3 2.1-2.2 2.9-3.1 2.9-1.1 0-1.9-1-1.9-3.1 0-2.6 1.1-5 2.4-5zm10 0c1.4 0 2.6 2.1 2.6 4.6 0 1.9-.8 2.9-2 2.9-.9 0-1.7-.7-3.1-2.9l-1-1.7.6-.9c1.2-1.4 2-1.9 2.9-1.9z"/></svg>',
+    ga: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="15.5" y="2.5" width="5.5" height="19" rx="2.75" fill="#F9AB00"/><rect x="9" y="9" width="5.5" height="12.5" rx="2.75" fill="#E37400"/><circle cx="5.25" cy="18.75" r="2.75" fill="#E37400"/></svg>',
+    ghl: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 21V10H2.5l3-4.5 3 4.5h-2v11z" fill="#F5B700"/><path d="M11 21V6.5H9l3-4.5 3 4.5h-2V21z" fill="#188BF6"/><path d="M17.5 21V10h-2l3-4.5 3 4.5h-2v11z" fill="#37CA37"/></svg>'
+  };
   function badge() {
     var b = document.getElementById('mw-badge'); if (!b) return;
     if (!majAuto && !publieIso) return;
@@ -1392,9 +1513,9 @@ dash.draw('webiPage', function (box) {
     if (wbx) {
       var hfr = function (iso) { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h '); };
       var ax = wbx.auto || {};
-      if (vue !== 'client' && ax.meta && ax.maj) lignes.push({ alerte: false, txt: 'Meta : mis à jour le ' + hfr(ax.maj) });
-      if (ax.ga4 && ax.maj) lignes.push({ alerte: false, txt: 'Google Analytics : mis à jour le ' + hfr(ax.maj) });
-      if (wbx.lu) lignes.push({ alerte: false, txt: 'GoHighLevel : mis à jour le ' + hfr(wbx.lu) });
+      if ((ax.meta || ax.reseaux) && ax.maj) lignes.push({ alerte: false, ico: 'meta', txt: 'Meta : mis à jour le ' + hfr(ax.maj) });
+      if (ax.ga4 && ax.maj) lignes.push({ alerte: false, ico: 'ga', txt: 'Google Analytics : mis à jour le ' + hfr(ax.maj) });
+      if (wbx.lu) lignes.push({ alerte: false, ico: 'ghl', txt: 'GoHighLevel : mis à jour le ' + hfr(wbx.lu) });
     }
     if (!lignes.length) [['Google Analytics', 'Google Analytics', 'visites et pages, toutes les heures'], ['Meta', 'Meta', 'pubs, budgets et abonnés, toutes les heures'], ['GHL', 'GHL (CRM)', 'inscrits, indicatifs et RDV, toutes les heures']].forEach(function (s) {
       if (!majSources[s[0]]) return;
@@ -1411,7 +1532,8 @@ dash.draw('webiPage', function (box) {
     if (!lignes.length) lignes.push({ alerte: false, txt: 'Mis à jour le ' + new Date(publieIso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h ') + ' (heure de Paris)' });
     var box = b.querySelector('.mw-badge-txt'); box.replaceChildren();
     lignes.forEach(function (l) {
-      var d = document.createElement('span'); d.className = 'mw-src' + (l.alerte ? ' mw-src-alerte' : '');
+      var d = document.createElement('span'); d.className = 'mw-src' + (l.alerte ? ' mw-src-alerte' : '') + (l.ico ? ' mw-src-ico' : '');
+      if (l.ico) { var ic = document.createElement('span'); ic.className = 'mw-ico'; ic.innerHTML = MW_ICO[l.ico]; d.append(ic, l.txt); box.append(d); return; }
       if (l.parts) l.parts.forEach(function (pt) {
         // pt[1] : 1 = détail masqué sur téléphone, 2 = libellé court affiché sur téléphone seulement
         if (!pt[1]) { d.append(pt[0]); return; }
