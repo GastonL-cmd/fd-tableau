@@ -407,6 +407,25 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-wb-kpi b { display: block; font-size: clamp(26px, 6vw, 34px); font-weight: 800; color: #162A7A; letter-spacing: -0.02em; line-height: 1.1; }
 .fd-wb-kpi span { display: block; font-size: 13px; color: var(--color-fg-muted); margin-top: 4px; }
 .fd-wb-kpi.fd-ag b { color: #2446C6; }
+.fd-wb-bar b { font-weight: 700; text-align: right; }
+.fd-wb-bars.n4 .fd-wb-bar { grid-template-columns: minmax(90px, 170px) 1fr 34px 48px; }
+.fd-wb-jours { display: flex; align-items: flex-end; gap: 10px; background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 16px; min-height: 170px; overflow-x: auto; }
+.fd-wb-jour { flex: 1 0 44px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
+.fd-wb-jour i { display: block; width: 100%; max-width: 46px; background: #2446C6; border-radius: 6px 6px 0 0; min-height: 3px; }
+.fd-wb-jour.auj i { background: #F59E0B; }
+.fd-wb-jour b { font-size: 15px; color: #162A7A; }
+.fd-wb-jour span { color: var(--color-fg-muted); white-space: nowrap; }
+.fd-wb-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+.fd-wb-big b { font-size: clamp(44px, 9vw, 64px); font-weight: 800; color: #2446C6; letter-spacing: -0.03em; line-height: 1; }
+.fd-wb-big span { font-size: 16px; color: #162A7A; max-width: 520px; }
+.fd-wb-acc { display: flex; flex-direction: column; gap: 8px; }
+.fd-wb-acc details { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.fd-wb-acc summary { cursor: pointer; list-style: none; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-weight: 700; color: #162A7A; }
+.fd-wb-acc summary::-webkit-details-marker { display: none; }
+.fd-wb-acc summary::after { content: '+'; margin-left: auto; font-size: 20px; color: #2446C6; line-height: 1; }
+.fd-wb-acc details[open] summary::after { content: '−'; }
+.fd-wb-acc summary em { font-style: normal; background: #EEF2FF; color: #2446C6; border-radius: 999px; padding: 1px 9px; font-size: 13px; }
+.fd-wb-acc ul { margin: 0; padding: 0 16px 14px; }
 .fd-wb-cd { display: inline-block; background: #EEF2FF; color: #2446C6; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
 .fd-wb-maj { font-size: 13px; color: var(--color-fg-muted); }
 .fd-wb-bars { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 16px; }
@@ -847,11 +866,11 @@ function suivi(params) {
     if (j.avis) fdAvis = j.avis;
     if (j.historique) fdHisto = j.historique;
     if (j.gsc) fdGsc = j.gsc;
-    if (j.webi) window.fdWebi = j.webi;
+    if (j.webi) { window.fdWebi = j.webi; if (window.fdBadge) window.fdBadge(); }
     window.dispatchEvent(new Event('resize'));
   });
 }
-if (SUIVI_URL) { suivi('').catch(function (e) { console.warn('coches', e); }); setInterval(function () { suivi('').catch(function () {}); }, 120000); }
+if (SUIVI_URL) { suivi('').catch(function (e) { console.warn('coches', e); }); setInterval(function () { suivi('').catch(function () {}); }, 60000); }
 function faitsLire() { return fdCoches || faitsLocaux(); }
 dash.draw('attentes', function (box) {
   var d = dash.data('attentes'); if (d.status !== 'ok') return;
@@ -1116,7 +1135,8 @@ function wbBars(obj) {
   l.sort(function (a, b) { return b[1] - a[1]; });
   if (!tot) { box.append(el('p', 'fd-sub', 'Pas encore de données.')); return box; }
   var max = l[0][1];
-  l.forEach(function (x) { var r = el('div', 'fd-wb-bar'), i = el('i'); i.style.width = (100 * x[1] / max) + '%'; var w = el('div'); w.append(i); r.append(el('span', '', x[0]), w, el('em', '', pct(100 * x[1] / tot))); box.append(r); });
+  box.classList.add('n4');
+  l.forEach(function (x) { var r = el('div', 'fd-wb-bar'), i = el('i'); i.style.width = (100 * x[1] / max) + '%'; var w = el('div'); w.append(i); r.append(el('span', '', x[0]), w, el('b', '', nbFr(x[1])), el('em', '', pct(100 * x[1] / tot))); box.append(r); });
   return box;
 }
 function wbKpi(val, txt, ag) { var k = el('div', 'fd-wb-kpi' + (ag ? ' fd-ag' : '')); k.append(el('b', '', val), el('span', '', txt)); if (ag) k.dataset.vue = 'agence'; return k; }
@@ -1130,46 +1150,56 @@ dash.draw('webiPage', function (box) {
   var retour = el('button', 'fd-retour', '← Retour à l’accueil'); retour.type = 'button'; retour.onclick = function () { history.back(); };
   var head = el('header', 'fd-bp-head');
   head.append(el('p', 'fd-kicker', 'Webconférence · mercredi 16 décembre à 21 h'), el('h1', 'fd-title', w.titre), el('p', '', w.invite));
-  var j = Math.round((new Date(jourParis(w.debut) + 'T00:00:00Z') - new Date(jourParis(Date.now()) + 'T00:00:00Z')) / 86400000);
-  head.append(el('p', 'fd-wb-cd', Date.now() > new Date(w.fin) ? 'Le live est terminé' : Date.now() > new Date(w.debut) ? 'En direct maintenant' : j <= 0 ? 'C’est ce soir à 21 h' : j === 1 ? 'Le live est demain' : 'Le live est dans ' + j + ' jours'));
   box.append(retour, head);
 
-  // 1. Chiffres clés
+  // 1. Chiffres clés : tout vient de GHL (base relevée au branchement + une ligne par inscription), sauf le taux (Google Analytics)
   var s1 = wbSection('Vos inscriptions', null), wb = window.fdWebi, auto = wb && wb.auto, ga = auto && auto.ga4;
   if (!wb) { s1.append(el('p', 'fd-sub', SUIVI_URL ? 'Chargement des chiffres…' : 'Chiffres pas encore branchés.')); box.append(s1); }
   else {
-    var total = wb.base + wb.inscrits.length, now = Date.now(), auj = jourParis(now), hier = jourParis(now - 86400000), mn = minutesParis(now);
+    var det = wb.detail || {}, total = wb.base + wb.inscrits.length, now = Date.now(), auj = jourParis(now);
     var nAuj = wb.inscrits.filter(function (r) { return jourParis(r.le) === auj; }).length;
-    var nHier = wb.inscrits.filter(function (r) { return jourParis(r.le) === hier && minutesParis(r.le) <= mn; }).length;
     var vis = 0, ins = 0; if (ga) Object.keys(ga.pages).forEach(function (h) { vis += ga.pages[h].visiteurs; ins += ga.pages[h].inscrits; });
     var g = el('div', 'fd-wb-kpis');
-    g.append(wbKpi(nbFr(total), 'inscrits au total, depuis ' + w.compte_depuis));
-    var debut = wb.inscrits.reduce(function (m, r) { var t = Date.parse(r.le); return (!m || t < m) ? t : m; }, 0);
-    var partiel = !debut || jourParis(debut) === auj; // le direct a commencé aujourd'hui : on ne connaît pas encore la journée entière
-    g.append(wbKpi(nbFr(nAuj), partiel ? (debut ? 'inscrits depuis ' + heureParis(debut) + ' (début du suivi en direct)' : 'inscrit depuis le début du suivi en direct') : 'inscrits aujourd’hui' + (wb.inscrits.some(function (r) { return jourParis(r.le) === hier; }) ? ' (hier à la même heure : ' + nAuj + ' contre ' + nHier + ')' : '')));
-    if (ga) g.append(wbKpi(nbFr(vis), 'visiteurs des pages d’inscription'), wbKpi(vis ? pct(100 * ins / vis) : '—', 'des visiteurs s’inscrivent'));
-    s1.append(g);
-    var maj = el('p', 'fd-wb-maj', 'Inscriptions en direct. ' + (auto ? 'Sources, pays et pages mis à jour à ' + heureParis(auto.maj) + ' (heure de Paris), d’après Google Analytics.' : ''));
-    s1.append(maj); box.append(s1);
+    g.append(wbKpi(nbFr(total), 'inscrits au total, depuis ' + w.compte_depuis), wbKpi(nbFr(nAuj), 'inscrits sur la journée'));
+    if (ga && vis) g.append(wbKpi(pct(100 * ins / vis), 'des visiteurs des pages s’inscrivent'));
+    s1.append(g); box.append(s1);
 
-    // 2. D'où viennent les inscrits
-    if (ga) {
-      var s2 = wbSection('D’où viennent vos inscrits', 'Répartition d’après Google Analytics, qui ne voit pas tout le monde (bloqueurs de publicité) : ce sont des proportions, le total exact est celui du haut.');
-      var c2 = el('div', 'fd-wb-2'), a2 = el('div'), b2 = el('div');
-      a2.append(el('h3', '', 'Par canal'), wbBars(ga.sources)); b2.append(el('h3', '', 'Par pays'), wbBars(ga.pays));
-      c2.append(a2, b2); s2.append(c2); box.append(s2);
-      // 3. Pages
-      var s3 = wbSection('Après l’inscription', null), g3 = el('div', 'fd-wb-kpis');
-      g3.append(wbKpi(nbFr(ga.clics.clic_whatsapp || 0), 'clics vers le groupe WhatsApp'), wbKpi(nbFr(ga.clics.clic_agenda || 0), 'ajouts à l’agenda'));
+    // 2. Jour par jour
+    var jours = Object.assign({}, det.jours || {});
+    wb.inscrits.forEach(function (r) { var k = jourParis(r.le); jours[k] = (jours[k] || 0) + 1; });
+    var cles = Object.keys(jours).sort(), maxJ = Math.max.apply(null, cles.map(function (k) { return jours[k]; }).concat([1]));
+    if (cles.length) {
+      var sj = wbSection('Jour par jour', 'Inscriptions de chaque journée (heure de Paris). En orange : aujourd’hui, en cours.'), bj = el('div', 'fd-wb-jours');
+      cles.forEach(function (k) {
+        var c = el('div', 'fd-wb-jour' + (k === auj ? ' auj' : '')), i = el('i'), dt = new Date(k + 'T12:00:00Z');
+        i.style.height = Math.max(3, Math.round(110 * jours[k] / maxJ)) + 'px';
+        c.append(el('b', '', nbFr(jours[k])), i, el('span', '', JOURS[dt.getUTCDay()].slice(0, 3) + '. ' + dateFr(k)));
+        bj.append(c);
+      });
+      sj.append(bj); box.append(sj);
+    }
+
+    // 3. Canal et pays : mêmes inscrits, même total que le haut de page
+    var CANAL = function (x) { return x === 'Publicités' ? 'Publicités' : /^Instagram/.test(x) ? 'Instagram (ManyChat)' : 'Mails et accès direct'; };
+    var can = Object.assign({}, det.sources || {}), pays = Object.assign({}, det.pays || {});
+    wb.inscrits.forEach(function (r) { var c = CANAL(r.source); can[c] = (can[c] || 0) + 1; pays[r.pays] = (pays[r.pays] || 0) + 1; });
+    var s2 = wbSection('D’où viennent vos inscrits', 'Tous les inscrits, d’après votre CRM : le canal d’après le lien suivi pour s’inscrire, le pays d’après l’indicatif du téléphone (facultatif sur la page).');
+    var c2 = el('div', 'fd-wb-2'), a2 = el('div'), b2 = el('div');
+    a2.append(el('h3', '', 'Par canal'), wbBars(can)); b2.append(el('h3', '', 'Par pays'), wbBars(pays));
+    c2.append(a2, b2); s2.append(c2); box.append(s2);
+
+    // 4. Après l'inscription (Google Analytics : mêmes visiteurs pour les inscriptions et les clics)
+    if (ga && ins) {
+      var s3 = wbSection('Après l’inscription', 'Sur la page de confirmation, d’après Google Analytics.'), g3 = el('div', 'fd-wb-kpis');
+      g3.append(wbKpi(pct(Math.min(100, 100 * (ga.clics.clic_whatsapp || 0) / ins)), 'des inscrits cliquent vers le groupe WhatsApp'), wbKpi(pct(Math.min(100, 100 * (ga.clics.clic_agenda || 0) / ins)), 'ajoutent le live à leur agenda'));
       s3.append(g3); box.append(s3);
     }
     // Pubs : vue MorningWay
     if (agence && auto) {
-      var s4 = wbSection('Publicité', 'Campagne Meta du webinaire seulement (jamais la pub cuivre).', true), g4 = el('div', 'fd-wb-kpis'), m = auto.meta;
-      var nPub = ga && ga.sources['Publicités'] ? Math.round(total * ga.sources['Publicités'] / Object.keys(ga.sources).reduce(function (a, k) { return a + ga.sources[k]; }, 0)) : 0;
-      if (m) g4.append(wbKpi(m.depense.toLocaleString('fr-FR') + ' €', 'dépensés', true), wbKpi(nbFr(m.leads_pixel), 'inscrits comptés par Meta', true), wbKpi(m.leads_pixel ? (m.depense / m.leads_pixel).toFixed(2).replace('.', ',') + ' €' : '—', 'par inscrit (selon Meta)', true));
+      var s4 = wbSection('Publicité', 'Campagnes « FD | WEBI 16-12 » seulement (jamais la pub cuivre). Meta compte aussi des inscriptions faites plus tard après avoir vu la pub.', true), g4 = el('div', 'fd-wb-kpis'), m = auto.meta;
+      var nPub = can['Publicités'] || 0;
+      if (m) g4.append(wbKpi(m.depense.toLocaleString('fr-FR') + ' €', 'dépensés', true), wbKpi(nbFr(nPub), 'inscrits venus des pubs (CRM)', true), wbKpi(nPub ? (m.depense / nPub).toFixed(2).replace('.', ',') + ' €' : '—', 'par inscrit venu des pubs (CRM)', true), wbKpi(nbFr(m.leads_pixel), 'inscrits comptés par Meta', true));
       else s4.append(el('p', 'fd-sub', 'Meta pas encore branché (jeton et compte pub à poser dans le script).'));
-      if (nPub) g4.append(wbKpi('≈ ' + nbFr(nPub), 'inscrits venus des pubs (estimation Google Analytics)', true));
       s4.append(g4);
       if (auto.erreurs && auto.erreurs.length) s4.append(el('p', 'fd-sub', '⚠️ ' + auto.erreurs.join(' · ')));
       box.append(s4);
@@ -1184,16 +1214,32 @@ dash.draw('webiPage', function (box) {
     ml.append(c);
   });
   s5.append(ml); box.append(s5);
-  // 5. Calendrier (repris du planning validé)
+  // 5. Calendrier en grille (repris du planning validé), du lundi 7 au dimanche 27 décembre
   var pl = dash.data('planning');
   if (pl.status === 'ok') {
-    var s6 = wbSection('Le calendrier jusqu’au replay', 'Repris du planning de communication validé. Heures de Paris.'), ul = el('ul', 'fd-list');
-    pl.data.filter(function (r) { return /^Webinaire|Webconférence|Rappels aux inscrits|Replay|replay/.test(r.titre) || r.canal === 'Webconférence'; }).forEach(function (r) {
-      var li = el('li'), dt = new Date(r.jour + 'T12:00:00Z');
-      li.append(el('span', 'fd-d', JOURS[dt.getUTCDay()] + ' ' + dateFr(r.jour) + ' · ' + r.heure), el('span', '', (r.statut ? r.statut + ' ' : '') + r.titre + ' (' + r.canal + ')'));
-      ul.append(li);
-    });
-    s6.append(ul); box.append(s6);
+    var WEBI_RE = /^Webinaire|Rappels aux inscrits|Replay|replay|Webconférence/;
+    var ev = pl.data.filter(function (r) { return WEBI_RE.test(r.titre) || r.canal === 'Webconférence'; });
+    var CL = { 'Mail': 'm', 'WhatsApp': 'w', 'Live Instagram': 'ig', 'Webconférence': 'wc' };
+    var s6 = wbSection('Le calendrier jusqu’au replay', 'Les envois du webinaire, repris du planning de communication validé. Heures de Paris. Bleu : mail ; vert : WhatsApp ; violet : la webconférence.');
+    var sc = el('div', 'fd-cal-scroll'), gr = el('div', 'fd-cal-grid'), li6 = el('div', 'fd-cal-liste'), aujC = aujourdhuiParis(), t0 = Date.parse('2026-12-07T12:00:00Z');
+    ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'].forEach(function (x) { gr.append(el('div', 'h', x)); });
+    var ligneEv = function (r, cls) { var e = el('div', cls + ' ' + (CL[r.canal] || 'm')); e.append(el('b', cls === 'e' ? 't' : '', r.heure.replace(/ h /g, 'h').replace(/ h$/, 'h')), document.createTextNode(' · ' + (r.statut ? r.statut + ' ' : '') + r.titre.replace(/^Webinaire · /, ''))); return e; };
+    for (var di = 0; di < 21; di++) {
+      var iso = isoUTC(t0 + di * 86400000), cj = el('div', 'd' + (iso < aujC ? ' past' : '') + (iso === aujC ? ' auj' : '')), nj = el('div', 'n', String(+iso.slice(8, 10)));
+      if (di === 0) nj.append(el('em', '', 'DÉC.'));
+      if (iso === aujC) nj.append(el('em', '', 'AUJOURD’HUI'));
+      cj.append(nj);
+      var duJour = ev.filter(function (r) { return r.jour === iso; });
+      duJour.forEach(function (r) { cj.append(ligneEv(r, 'e')); });
+      gr.append(cj);
+      if (duJour.length && iso >= aujC) {
+        var lj = el('div', 'fd-cl-j' + (iso === aujC ? ' auj' : '')), lib = new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+        lj.append(el('h4', '', lib.charAt(0).toUpperCase() + lib.slice(1)));
+        duJour.forEach(function (r) { lj.append(ligneEv(r, 'fd-cl-e')); });
+        li6.append(lj);
+      }
+    }
+    sc.append(gr); s6.append(sc, li6); box.append(s6);
   }
   // 6. Ce qu'on attend de vous (coches partagées, clé « Webinaire · titre »)
   var s7 = wbSection('Ce qu’on attend de vous', 'Touchez le rond vert quand c’est fait : la ligne est rayée et MorningWay est prévenu.'), ol = el('ol', 'fd-list fd-att'), faits = faitsLire();
@@ -1221,10 +1267,19 @@ dash.draw('webiPage', function (box) {
     c.append(h, el('p', '', r.detail || ''), el('span', 'fd-url', r.url.replace(/^https:\/\//, '')), b); gl.append(c);
   });
   s8.append(gl); box.append(s8);
-  // 8. Ce que MorningWay a fait
-  var s9 = wbSection('Ce que MorningWay a fait pour ce webinaire', null), ur = el('ul', 'fd-list fd-real');
-  w.realisations.slice().reverse().forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-d', r.date), el('span', '', r.texte)); ur.append(li); });
-  s9.append(ur); box.append(s9);
+  // 8. Ce que MorningWay a fait : gros chiffre, puis un domaine par bloc dépliable
+  var reals = w.realisations.filter(function (r) { return !(r.agence && cc); });
+  var s9 = wbSection('MorningWay, au front pour votre webinaire', null), big = el('p', 'fd-wb-big');
+  big.append(el('b', '', String(reals.length)), el('span', '', 'actions menées depuis le 24 novembre pour ce webinaire, par domaine. Touchez un domaine pour voir le détail.'));
+  var acc = el('div', 'fd-wb-acc'), themes = [];
+  reals.forEach(function (r) { if (themes.indexOf(r.theme) < 0) themes.push(r.theme); });
+  themes.forEach(function (t) {
+    var dd = el('details'), sm = el('summary'), lst = reals.filter(function (r) { return r.theme === t; }), ul9 = el('ul', 'fd-list fd-real');
+    sm.append(document.createTextNode(t), el('em', '', String(lst.length)));
+    lst.slice().reverse().forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-d', r.date), el('span', '', r.texte)); ul9.append(li); });
+    dd.append(sm, ul9); acc.append(dd);
+  });
+  s9.append(big, acc); box.append(s9);
   // 9. Vue MorningWay : vigilances et axes d'amélioration (tout en bas)
   if (agence) {
     if (w.vigilances) { var sv = wbSection('Points de vigilance', null, true), uv = el('ul', 'fd-list'); w.vigilances.forEach(function (v) { uv.append(el('li', '', v.texte)); }); sv.append(uv); box.append(sv); }
@@ -1330,7 +1385,16 @@ dash.draw('webiPage', function (box) {
     if (!majAuto && !publieIso) return;
     b.hidden = false;
     var lignes = [];
-    [['Google Analytics', 'Google Analytics', 'visites et pages, toutes les heures'], ['Meta', 'Meta', 'pubs, budgets et abonnés, toutes les heures'], ['GHL', 'GHL (CRM)', 'inscrits, indicatifs et RDV, toutes les heures']].forEach(function (s) {
+    // Portail FD : une ligne par source de chiffres (Meta en vue MorningWay seulement), d'après le script de la feuille
+    var wbx = window.fdWebi;
+    if (wbx) {
+      var hfr = function (iso) { return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ').replace(':', ' h '); };
+      var ax = wbx.auto || {};
+      if (vue !== 'client' && ax.meta && ax.maj) lignes.push({ alerte: false, txt: 'Meta : mis à jour le ' + hfr(ax.maj) });
+      if (ax.ga4 && ax.maj) lignes.push({ alerte: false, txt: 'Google Analytics : mis à jour le ' + hfr(ax.maj) });
+      if (wbx.lu) lignes.push({ alerte: false, txt: 'GoHighLevel : mis à jour le ' + hfr(wbx.lu) });
+    }
+    if (!lignes.length) [['Google Analytics', 'Google Analytics', 'visites et pages, toutes les heures'], ['Meta', 'Meta', 'pubs, budgets et abonnés, toutes les heures'], ['GHL', 'GHL (CRM)', 'inscrits, indicatifs et RDV, toutes les heures']].forEach(function (s) {
       if (!majSources[s[0]]) return;
       var p = perimesAuto.filter(function (x) { return x.source === s[0]; })[0];
       var hx = heureExacte(majSources[s[0]]), cut = hx.indexOf(' · ');
@@ -1411,7 +1475,7 @@ dash.draw('webiPage', function (box) {
     chargerDirect();
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(dessiner, 200); });
     setInterval(dessiner, 300000);
-    badge(); setInterval(badge, 30000);
+    badge(); setInterval(badge, 30000); window.fdBadge = badge;
   }
   function deverrouiller(ident, mdp) {
     return fetch('acces.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (acces) {
