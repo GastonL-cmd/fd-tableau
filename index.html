@@ -434,6 +434,8 @@ section[id], details[id] { scroll-margin-top: 64px; }
 .fd-wb-bar em { font-style: normal; text-align: right; font-weight: 700; }
 .fd-wb-2 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .fd-wb-2 h3 { font-size: 16px; margin: 0 0 8px; }
+.fd-wb-2 > div { display: flex; flex-direction: column; }
+.fd-wb-2 > div > .fd-wb-bars { flex: 1; justify-content: flex-start; }
 .fd-wb-mails { display: flex; flex-direction: column; gap: 10px; }
 .fd-wb-mail { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 .fd-wb-mail b { flex: 1 1 220px; }
