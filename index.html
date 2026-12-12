@@ -1144,7 +1144,9 @@ dash.draw('webiPage', function (box) {
     var vis = 0, ins = 0; if (ga) Object.keys(ga.pages).forEach(function (h) { vis += ga.pages[h].visiteurs; ins += ga.pages[h].inscrits; });
     var g = el('div', 'fd-wb-kpis');
     g.append(wbKpi(nbFr(total), 'inscrits au total, depuis ' + w.compte_depuis));
-    g.append(wbKpi(nbFr(nAuj), 'inscrits aujourd’hui' + (wb.inscrits.some(function (r) { return jourParis(r.le) === hier; }) ? ' (hier à la même heure : ' + nAuj + ' contre ' + nHier + ')' : '')));
+    var debut = wb.inscrits.reduce(function (m, r) { var t = Date.parse(r.le); return (!m || t < m) ? t : m; }, 0);
+    var partiel = !debut || jourParis(debut) === auj; // le direct a commencé aujourd'hui : on ne connaît pas encore la journée entière
+    g.append(wbKpi(nbFr(nAuj), partiel ? (debut ? 'inscrits depuis ' + heureParis(debut) + ' (début du suivi en direct)' : 'inscrit depuis le début du suivi en direct') : 'inscrits aujourd’hui' + (wb.inscrits.some(function (r) { return jourParis(r.le) === hier; }) ? ' (hier à la même heure : ' + nAuj + ' contre ' + nHier + ')' : '')));
     if (ga) g.append(wbKpi(nbFr(vis), 'visiteurs des pages d’inscription'), wbKpi(vis ? pct(100 * ins / vis) : '—', 'des visiteurs s’inscrivent'));
     s1.append(g);
     var maj = el('p', 'fd-wb-maj', 'Inscriptions en direct. ' + (auto ? 'Sources, pays et pages mis à jour à ' + heureParis(auto.maj) + ' (heure de Paris), d’après Google Analytics.' : ''));
