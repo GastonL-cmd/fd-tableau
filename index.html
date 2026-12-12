@@ -401,6 +401,30 @@ section[id], details[id] { scroll-margin-top: 64px; }
 /* Accueil : une phrase par ligne sur ordinateur */
 .fd-phr { display: block; }
 @media (min-width: 700px) { .fd-phr { white-space: nowrap; } }
+/* Webinaire 16/12 : page dédiée */
+.fd-wb-kpis { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.fd-wb-kpi { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 16px; min-width: 0; }
+.fd-wb-kpi b { display: block; font-size: clamp(26px, 6vw, 34px); font-weight: 800; color: #162A7A; letter-spacing: -0.02em; line-height: 1.1; }
+.fd-wb-kpi span { display: block; font-size: 13px; color: var(--color-fg-muted); margin-top: 4px; }
+.fd-wb-kpi.fd-ag b { color: #2446C6; }
+.fd-wb-cd { display: inline-block; background: #EEF2FF; color: #2446C6; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+.fd-wb-maj { font-size: 13px; color: var(--color-fg-muted); }
+.fd-wb-bars { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 16px; }
+.fd-wb-bar { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 52px; align-items: center; gap: 10px; font-size: 14px; }
+.fd-wb-bar i { display: block; height: 10px; border-radius: 6px; background: #2446C6; min-width: 2px; }
+.fd-wb-bar em { font-style: normal; text-align: right; font-weight: 700; }
+.fd-wb-2 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.fd-wb-2 h3 { font-size: 16px; margin: 0 0 8px; }
+.fd-wb-mails { display: flex; flex-direction: column; gap: 10px; }
+.fd-wb-mail { background: #fff; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.fd-wb-mail b { flex: 1 1 220px; }
+.fd-wb-mail .q { color: var(--color-fg-muted); font-size: 14px; }
+.fd-wb-mail .st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; background: #F1F5F9; }
+.fd-wb-mail .st.ok { background: #DCFCE7; color: #166534; }
+.fd-wb-mail .st.att { background: #FEF3C7; color: #92400E; }
+.fd-wb-mail .ch { flex-basis: 100%; font-size: 14px; }
+[data-draw="webiPage"] section.fd-ag { padding: 14px; border-radius: var(--cds-radius); }
+@media (max-width: 480px) { .fd-wb-bar { grid-template-columns: 90px 1fr 44px; font-size: 13px; } }
 </style>
 <div class="fd">
   <header class="fd-hero">
@@ -425,6 +449,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
       <li><a href="#planning-com">Planning de décembre</a></li>
       <li><a href="#attentes">De votre côté</a></li>
       <li><a href="#a-valider">À valider</a></li>
+      <li><a href="#webinaire" class="fd-ag" data-vue="agence">Webinaire 16/12</a></li>
       <li><a href="#redrock" class="fd-nav-rr" data-draw="rrNav">RedRock</a></li>
       <li><a href="#blogs">Blogs</a></li>
       <li><a href="#liens">Liens utiles</a></li>
@@ -493,6 +518,7 @@ section[id], details[id] { scroll-margin-top: 64px; }
   <span hidden data-draw="phrases"></span>
   <div class="fd-blogpage" hidden data-draw="blogPage"></div>
   <div class="fd-blogpage" hidden data-draw="rrPage"></div>
+  <div class="fd-blogpage" hidden data-draw="webiPage"></div>
 </div>
 <script>
 function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -821,6 +847,7 @@ function suivi(params) {
     if (j.avis) fdAvis = j.avis;
     if (j.historique) fdHisto = j.historique;
     if (j.gsc) fdGsc = j.gsc;
+    if (j.webi) window.fdWebi = j.webi;
     window.dispatchEvent(new Event('resize'));
   });
 }
@@ -1070,6 +1097,139 @@ dash.draw('rrPage', function (box) {
   });
   ouverts.forEach(function (k) { var x = box.querySelector('[data-k="' + k + '"]'); if (x) x.open = true; });
 });
+// ——— Webinaire du 16/12 : page dédiée (#webinaire). Données fixes : data/webinaire.json ; chiffres : fdWebi, renvoyé par le script
+// de la feuille des coches (inscriptions en direct par webhook GHL + Google Analytics et Meta toutes les heures).
+window.fdWebi = window.fdWebi || null;
+function ouvrirWebi() { ouvrirBlog('webinaire', true); }
+if (window.fdWBclic) document.removeEventListener('click', window.fdWBclic);
+window.fdWBclic = function (ev) { var a = ev.target.closest && ev.target.closest('a[href="#webinaire"]'); if (!a) return; ev.preventDefault(); ouvrirWebi(); };
+document.addEventListener('click', window.fdWBclic);
+window.fdWBOuvrir = ouvrirWebi;
+if (window.fdHashDepart === '#webinaire') setTimeout(function () { if (window.fdHashDepart !== '#webinaire') return; window.fdHashDepart = ''; window.fdWBOuvrir(); }, 0);
+function nbFr(n) { return Math.round(n).toLocaleString('fr-FR'); }
+function pct(n) { return (Math.round(n * 10) / 10).toLocaleString('fr-FR') + ' %'; }
+function heureParis(iso) { return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)).replace(':', ' h '); }
+function jourParis(t) { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(t)); }
+function minutesParis(t) { var p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t)).split(':'); return +p[0] * 60 + +p[1]; }
+function wbBars(obj) {
+  var box = el('div', 'fd-wb-bars'), tot = 0, l = Object.keys(obj || {}).map(function (k) { tot += obj[k]; return [k, obj[k]]; });
+  l.sort(function (a, b) { return b[1] - a[1]; });
+  if (!tot) { box.append(el('p', 'fd-sub', 'Pas encore de données.')); return box; }
+  var max = l[0][1];
+  l.forEach(function (x) { var r = el('div', 'fd-wb-bar'), i = el('i'); i.style.width = (100 * x[1] / max) + '%'; var w = el('div'); w.append(i); r.append(el('span', '', x[0]), w, el('em', '', pct(100 * x[1] / tot))); box.append(r); });
+  return box;
+}
+function wbKpi(val, txt, ag) { var k = el('div', 'fd-wb-kpi' + (ag ? ' fd-ag' : '')); k.append(el('b', '', val), el('span', '', txt)); if (ag) k.dataset.vue = 'agence'; return k; }
+function wbSection(titre, sous, ag) { var s = el('section', ag ? 'fd-ag' : ''); var h = el('h2', 'fd-h2'); if (ag) { h.append(el('span', 'fd-cad', '🔒 MorningWay seulement'), ' '); s.dataset.vue = 'agence'; } h.append(titre); s.append(h); if (sous) s.append(el('p', 'fd-sub', sous)); return s; }
+dash.draw('webiPage', function (box) {
+  var d = dash.data('webinaire');
+  var on = fdBlog === 'webinaire' && d.status === 'ok';
+  box.hidden = !on; if (!on) { box.replaceChildren(); return; }
+  var w = d.data, cc = commeClient(), agence = !cc && window.fdVue !== 'client';
+  box.replaceChildren();
+  var retour = el('button', 'fd-retour', '← Retour à l’accueil'); retour.type = 'button'; retour.onclick = function () { history.back(); };
+  var head = el('header', 'fd-bp-head');
+  head.append(el('p', 'fd-kicker', 'Webconférence · mercredi 16 décembre à 21 h'), el('h1', 'fd-title', w.titre), el('p', '', w.invite));
+  var j = Math.round((new Date(jourParis(w.debut) + 'T00:00:00Z') - new Date(jourParis(Date.now()) + 'T00:00:00Z')) / 86400000);
+  head.append(el('p', 'fd-wb-cd', Date.now() > new Date(w.fin) ? 'Le live est terminé' : Date.now() > new Date(w.debut) ? 'En direct maintenant' : j <= 0 ? 'C’est ce soir à 21 h' : j === 1 ? 'Le live est demain' : 'Le live est dans ' + j + ' jours'));
+  box.append(retour, head);
+
+  // 1. Chiffres clés
+  var s1 = wbSection('Vos inscriptions', null), wb = window.fdWebi, auto = wb && wb.auto, ga = auto && auto.ga4;
+  if (!wb) { s1.append(el('p', 'fd-sub', SUIVI_URL ? 'Chargement des chiffres…' : 'Chiffres pas encore branchés.')); box.append(s1); }
+  else {
+    var total = wb.base + wb.inscrits.length, now = Date.now(), auj = jourParis(now), hier = jourParis(now - 86400000), mn = minutesParis(now);
+    var nAuj = wb.inscrits.filter(function (r) { return jourParis(r.le) === auj; }).length;
+    var nHier = wb.inscrits.filter(function (r) { return jourParis(r.le) === hier && minutesParis(r.le) <= mn; }).length;
+    var vis = 0, ins = 0; if (ga) Object.keys(ga.pages).forEach(function (h) { vis += ga.pages[h].visiteurs; ins += ga.pages[h].inscrits; });
+    var g = el('div', 'fd-wb-kpis');
+    g.append(wbKpi(nbFr(total), 'inscrits au total, depuis ' + w.compte_depuis));
+    g.append(wbKpi(nbFr(nAuj), 'inscrits aujourd’hui' + (wb.inscrits.some(function (r) { return jourParis(r.le) === hier; }) ? ' (hier à la même heure : ' + nAuj + ' contre ' + nHier + ')' : '')));
+    if (ga) g.append(wbKpi(nbFr(vis), 'visiteurs des pages d’inscription'), wbKpi(vis ? pct(100 * ins / vis) : '—', 'des visiteurs s’inscrivent'));
+    s1.append(g);
+    var maj = el('p', 'fd-wb-maj', 'Inscriptions en direct. ' + (auto ? 'Sources, pays et pages mis à jour à ' + heureParis(auto.maj) + ' (heure de Paris), d’après Google Analytics.' : ''));
+    s1.append(maj); box.append(s1);
+
+    // 2. D'où viennent les inscrits
+    if (ga) {
+      var s2 = wbSection('D’où viennent vos inscrits', 'Répartition d’après Google Analytics, qui ne voit pas tout le monde (bloqueurs de publicité) : ce sont des proportions, le total exact est celui du haut.');
+      var c2 = el('div', 'fd-wb-2'), a2 = el('div'), b2 = el('div');
+      a2.append(el('h3', '', 'Par canal'), wbBars(ga.sources)); b2.append(el('h3', '', 'Par pays'), wbBars(ga.pays));
+      c2.append(a2, b2); s2.append(c2); box.append(s2);
+      // 3. Pages
+      var s3 = wbSection('Après l’inscription', null), g3 = el('div', 'fd-wb-kpis');
+      g3.append(wbKpi(nbFr(ga.clics.clic_whatsapp || 0), 'clics vers le groupe WhatsApp'), wbKpi(nbFr(ga.clics.clic_agenda || 0), 'ajouts à l’agenda'));
+      s3.append(g3); box.append(s3);
+    }
+    // Pubs : vue MorningWay
+    if (agence && auto) {
+      var s4 = wbSection('Publicité', 'Campagne Meta du webinaire seulement (jamais la pub cuivre).', true), g4 = el('div', 'fd-wb-kpis'), m = auto.meta;
+      var nPub = ga && ga.sources['Publicités'] ? Math.round(total * ga.sources['Publicités'] / Object.keys(ga.sources).reduce(function (a, k) { return a + ga.sources[k]; }, 0)) : 0;
+      if (m) g4.append(wbKpi(m.depense.toLocaleString('fr-FR') + ' €', 'dépensés', true), wbKpi(nbFr(m.leads_pixel), 'inscrits comptés par Meta', true), wbKpi(m.leads_pixel ? (m.depense / m.leads_pixel).toFixed(2).replace('.', ',') + ' €' : '—', 'par inscrit (selon Meta)', true));
+      else s4.append(el('p', 'fd-sub', 'Meta pas encore branché (jeton et compte pub à poser dans le script).'));
+      if (nPub) g4.append(wbKpi('≈ ' + nbFr(nPub), 'inscrits venus des pubs (estimation Google Analytics)', true));
+      s4.append(g4);
+      if (auto.erreurs && auto.erreurs.length) s4.append(el('p', 'fd-sub', '⚠️ ' + auto.erreurs.join(' · ')));
+      box.append(s4);
+    }
+  }
+  // 4. Mails
+  var s5 = wbSection('Vos mails', null), ml = el('div', 'fd-wb-mails');
+  w.mails.forEach(function (m) {
+    var c = el('div', 'fd-wb-mail'); c.append(el('b', '', m.titre), el('span', 'q', m.quand), el('span', 'st' + (m.statut === 'Envoyé' ? ' ok' : /attente/.test(m.statut) ? ' att' : ''), m.statut));
+    if (m.ouverture != null) c.append(el('span', 'ch', nbFr(m.acceptes) + ' reçus · ' + pct(m.ouverture) + ' d’ouvertures · ' + pct(m.clics) + ' de clics · ' + pct(m.desinscrits) + ' de désinscriptions (relevé du ' + m.releve + ')'));
+    if (agence && m.note_agence) c.append(el('span', 'ch fd-tl-ag', '🔒 ' + m.note_agence));
+    ml.append(c);
+  });
+  s5.append(ml); box.append(s5);
+  // 5. Calendrier (repris du planning validé)
+  var pl = dash.data('planning');
+  if (pl.status === 'ok') {
+    var s6 = wbSection('Le calendrier jusqu’au replay', 'Repris du planning de communication validé. Heures de Paris.'), ul = el('ul', 'fd-list');
+    pl.data.filter(function (r) { return /^Webinaire|Webconférence|Rappels aux inscrits|Replay|replay/.test(r.titre) || r.canal === 'Webconférence'; }).forEach(function (r) {
+      var li = el('li'), dt = new Date(r.jour + 'T12:00:00Z');
+      li.append(el('span', 'fd-d', JOURS[dt.getUTCDay()] + ' ' + dateFr(r.jour) + ' · ' + r.heure), el('span', '', (r.statut ? r.statut + ' ' : '') + r.titre + ' (' + r.canal + ')'));
+      ul.append(li);
+    });
+    s6.append(ul); box.append(s6);
+  }
+  // 6. Ce qu'on attend de vous (coches partagées, clé « Webinaire · titre »)
+  var s7 = wbSection('Ce qu’on attend de vous', 'Touchez le rond vert quand c’est fait : la ligne est rayée et MorningWay est prévenu.'), ol = el('ol', 'fd-list fd-att'), faits = faitsLire();
+  w.attentes.forEach(function (a) {
+    var k = 'Webinaire · ' + a.titre, fait = faits[k], li = el('li', fait ? 'fd-fait' : '');
+    var bt = el('button', 'fd-chk', fait ? '✓' : ''); bt.type = 'button'; bt.setAttribute('aria-label', fait ? 'Marquer comme non fait' : 'Marquer comme fait');
+    bt.onclick = function () {
+      var etat = !faitsLire()[k], f = Object.assign({}, faitsLire());
+      if (etat) f[k] = new Date().toISOString(); else delete f[k];
+      if (SUIVI_URL) { fdCoches = f; window.dispatchEvent(new Event('resize')); suivi('&action=coche&etat=' + (etat ? 1 : 0) + '&titre=' + encodeURIComponent(k)).catch(function () { alert('La coche n’a pas pu être enregistrée. Réessayez dans un instant.'); suivi('').catch(function () {}); }); }
+      else { faitsLocauxEcrire(f); window.dispatchEvent(new Event('resize')); }
+    };
+    li.append(bt, el('b', '', a.titre), el('span', 'fd-det', a.detail || ''));
+    if (fait) li.append(el('span', 'fd-fait-quand', 'Fait le ' + quandFr(fait)));
+    ol.append(li);
+  });
+  s7.append(ol); box.append(s7);
+  // 7. Liens utiles
+  var s8 = wbSection('Les liens du webinaire', null), gl = el('div', 'fd-grid');
+  w.liens.filter(function (r) { return !(r.agence && cc); }).forEach(function (r) {
+    var c = el('article', 'fd-card fd-lien' + (r.agence ? ' fd-ag' : '')), a = el('a', '', r.titre); a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+    var h = el('h3'); h.append(a); tagAg(r, h);
+    var b = el('button', 'fd-btn', 'Copier le lien'); b.type = 'button';
+    b.onclick = function () { var ok = function () { b.textContent = 'Lien copié ✓'; setTimeout(function () { b.textContent = 'Copier le lien'; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(r.url).then(ok, function () { window.prompt('Lien :', r.url); }); else window.prompt('Lien :', r.url); };
+    c.append(h, el('p', '', r.detail || ''), el('span', 'fd-url', r.url.replace(/^https:\/\//, '')), b); gl.append(c);
+  });
+  s8.append(gl); box.append(s8);
+  // 8. Ce que MorningWay a fait
+  var s9 = wbSection('Ce que MorningWay a fait pour ce webinaire', null), ur = el('ul', 'fd-list fd-real');
+  w.realisations.slice().reverse().forEach(function (r) { var li = el('li'); li.append(el('span', 'fd-d', r.date), el('span', '', r.texte)); ur.append(li); });
+  s9.append(ur); box.append(s9);
+  // 9. Vue MorningWay : vigilances et axes d'amélioration (tout en bas)
+  if (agence) {
+    if (w.vigilances) { var sv = wbSection('Points de vigilance', null, true), uv = el('ul', 'fd-list'); w.vigilances.forEach(function (v) { uv.append(el('li', '', v.texte)); }); sv.append(uv); box.append(sv); }
+    var ax = dash.data('axes-webinaire');
+    if (ax.status === 'ok') { var sa = wbSection('Axes d’amélioration', null, true), oa = el('ol', 'fd-list'); ax.data.slice().sort(function (a, b) { return a.ordre - b.ordre; }).forEach(function (x) { oa.append(el('li', '', x.texte)); }); sa.append(oa); box.append(sa); }
+  }
+});
 </script>
 </template>
 <script>
@@ -1239,6 +1399,7 @@ dash.draw('rrPage', function (box) {
     publieIso = bundle.publieIso || null;
     root.appendChild(document.getElementById('mw-page').content.cloneNode(true));
     vue = bundle.vue === 'client' ? 'client' : 'agence';
+    window.fdVue = vue;
     root.querySelectorAll(vue === 'client' ? '[data-vue="agence"]' : '[data-vue="client"]').forEach(function (n) { n.remove(); });
     var s = root.querySelector('script'); var code = s.textContent; s.remove();
     (new Function(code))();
