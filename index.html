@@ -702,6 +702,7 @@ function blocEnvoi(m) {
   var b = el('div');
   if (m.quand) { var q = el('div'); q.append(el('span', '', 'Date d’envoi : '), el('b', '', m.quand)); b.append(q); }
   if (m.ghl) { var g = el('div'); g.append(el('span', '', 'Part depuis : '), el('b', '', m.ghl)); b.append(g); }
+  if (m.cible) { var c = el('div'); c.append(el('span', '', 'Destinataires : '), el('b', '', m.cible)); b.append(c); }
   return b;
 }
 // Planning : un mail validé par François passe à 👍 (sauf s'il est déjà envoyé ✅).
@@ -1100,8 +1101,8 @@ function rrQuestion(m) {
 function rrMeta(objets, preheader, m) {
   var meta = el('div', 'fd-mail-meta');
   if (m) meta.append(blocEnvoi(m));
-  objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', (objets.length > 1 ? 'Objet ' + 'AB'[k] : 'Objet') + ' : '), el('b', '', o)); meta.append(p); });
-  var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(preheader)); meta.append(pre);
+  (objets || []).forEach(function (o, k) { var p = el('div'); p.append(el('span', '', (objets.length > 1 ? 'Objet ' + 'AB'[k] : 'Objet') + ' : '), el('b', '', o)); meta.append(p); });
+  if (preheader) { var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(preheader)); meta.append(pre); }
   return meta;
 }
 dash.draw('rrPage', function (box) {
