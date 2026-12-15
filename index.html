@@ -829,7 +829,7 @@ function rendreMail(m) {
       if (/^\*\*.+\*\*$/.test(p)) box.append(el('b', '', p.slice(2, -2)));
       else if (/^\*.+\*$/.test(p)) box.append(el('i', '', p.slice(1, -1)));
       else if (p) p.split('[X]').forEach(function (t, k) {
-        if (k) { var v = m.places; box.append(el('span', 'fd-rr-x' + (v ? ' fd-rr-x-ok' : ''), v || '… (question ci-dessous)')); }
+        if (k) { var v = m.places; box.append(el('span', 'fd-rr-x' + (v ? ' fd-rr-x-ok' : ''), v || (m.question && m.question.vide) || '… (question ci-dessous)')); }
         if (t) box.append(document.createTextNode(t));
       });
     });
@@ -838,7 +838,7 @@ function rendreMail(m) {
 }
 dash.draw('avalider', function (box) {
   var d = dash.data('avalider'); if (d.status !== 'ok') return;
-  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && box.contains(document.activeElement)) return;
+  if (document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && box.contains(document.activeElement)) return;
   var ouverts = Array.prototype.map.call(box.querySelectorAll('details[open]'), function (x) { return x.dataset.k; });
   box.replaceChildren();
   d.data.forEach(function (g, gi) {
@@ -858,8 +858,9 @@ dash.draw('avalider', function (box) {
       meta.append(blocEnvoi(m));
       m.objets.forEach(function (o, k) { var p = el('div'); p.append(el('span', '', 'Objet ' + 'AB'[k] + ' : '), el('b', '', o)); meta.append(p); });
       var pre = el('div'); pre.append(el('span', '', 'Pré-en-tête : '), document.createTextNode(m.preheader)); meta.append(pre);
-      inn.append(meta, rendreMail(m));
+      inn.append(meta, rendreMail(Object.assign({}, m, { places: rrPlaces(m) })));
       if (m.note_agence) { var na = el('p', 'fd-note-ag fd-ag'); na.dataset.vue = 'agence'; na.append(el('span', 'fd-cad', '🔒 MorningWay seulement'), ' ' + m.note_agence); inn.append(na); }
+      if (m.question) inn.append(rrQuestion(m)); // encart à compléter par François (le [X] du texte se remplit avec sa réponse)
       inn.append(blocAvis(cle));
       md.append(inn); body.append(md);
     });
@@ -1076,23 +1077,26 @@ dash.draw('rrNav', function (a) {
 });
 function rrQuestion(m) {
   var q = m.question, cle = q.cle, a = fdAvis[cle], br = fdBrouillons[cle];
+  var libre = q.format === 'texte', suf = libre ? '' : ' places', idq = q.id || 'fd-rr-places'; // format « texte » : réponse libre (ex. un montant)
   var w = el('div', 'fd-rr-q');
-  var lab = el('label', '', q.texte); lab.htmlFor = 'fd-rr-places';
+  var lab = el('label', '', q.texte); lab.htmlFor = idq;
   w.append(lab);
   if (a && a.texte && !br) {
     var r = el('div', 'fd-avis-etat fd-avis-ok');
-    r.append(el('b', '', 'Votre réponse : ' + a.texte + ' places'), el('span', '', ' le ' + quandFr(a.le) + (a.par === 'MorningWay' ? ' (par MorningWay)' : '')));
+    r.append(el('b', '', 'Votre réponse : ' + a.texte + suf), el('span', '', ' le ' + quandFr(a.le) + (a.par === 'MorningWay' ? ' (par MorningWay)' : '')));
     var chg = el('button', 'fd-lien-btn', 'Changer'); chg.type = 'button';
     chg.onclick = function () { fdBrouillons[cle] = { texte: a.texte }; window.dispatchEvent(new Event('resize')); };
     r.append(chg); w.append(r); return w;
   }
   w.append(el('p', '', q.aide));
   var row = el('div', 'fd-rr-q-row');
-  var inp = el('input'); inp.id = 'fd-rr-places'; inp.type = 'number'; inp.min = '0'; inp.max = '9999'; inp.inputMode = 'numeric'; inp.placeholder = 'Ex. 12';
+  var inp = el('input'); inp.id = idq;
+  if (libre) { inp.type = 'text'; inp.maxLength = 40; inp.placeholder = q.exemple || ''; }
+  else { inp.type = 'number'; inp.min = '0'; inp.max = '9999'; inp.inputMode = 'numeric'; inp.placeholder = 'Ex. 12'; }
   inp.value = (br && br.texte) || '';
   inp.oninput = function () { fdBrouillons[cle] = { texte: inp.value }; };
   var env = el('button', 'fd-avis-b fd-rr-q-b', 'Envoyer ma réponse'); env.type = 'button';
-  env.onclick = function () { var v = String(inp.value || '').trim(); if (!/^\d{1,4}$/.test(v)) { inp.focus(); return; } envoyerAvis(cle, 'modif', v, env); };
+  env.onclick = function () { var v = String(inp.value || '').trim(); if (libre ? !v : !/^\d{1,4}$/.test(v)) { inp.focus(); return; } envoyerAvis(cle, 'modif', v, env); };
   row.append(inp, env);
   if (a) { var ann = el('button', 'fd-lien-btn', 'Annuler'); ann.type = 'button'; ann.onclick = function () { delete fdBrouillons[cle]; window.dispatchEvent(new Event('resize')); }; row.append(ann); }
   w.append(row);
