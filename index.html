@@ -844,7 +844,7 @@ dash.draw('avalider', function (box) {
   d.data.forEach(function (g, gi) {
     var det = el('details', 'fd-av'); det.dataset.k = 'g' + gi;
     var nOk = g.mails.filter(function (m) { var a = fdAvis[g.groupe + ' · ' + m.titre]; return a && a.avis === 'ok'; }).length;
-    var sum = el('summary'); sum.append(el('span', '', g.groupe), el('span', 'fd-av-n' + (nOk === g.mails.length ? ' fd-av-n-ok' : ''), nOk === g.mails.length ? (nOk > 1 ? 'Tous validés' : 'Validé') : g.mails.length + (g.mails.length > 1 ? ' mails' : ' mail') + (nOk ? ' · ' + nOk + ' validé' + (nOk > 1 ? 's' : '') : '')));
+    var sum = el('summary'); sum.append(el('span', '', g.affiche || g.groupe), el('span', 'fd-av-n' + (nOk === g.mails.length ? ' fd-av-n-ok' : ''), nOk === g.mails.length ? (nOk > 1 ? 'Tous validés' : 'Validé') : g.mails.length + (g.mails.length > 1 ? ' mails' : ' mail') + (nOk ? ' · ' + nOk + ' validé' + (nOk > 1 ? 's' : '') : '')));
     det.append(sum);
     var body = el('div', 'fd-av-body');
     g.mails.forEach(function (m, mi) {
